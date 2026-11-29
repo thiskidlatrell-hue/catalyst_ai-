@@ -1,0 +1,3205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#f1f5f9" id="meta-theme" />
+<title>Catalyst AI — by ChangeAI</title>
+<style>
+  :root {
+    --host-bottom-offset: 0px;
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #e2e8f0;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #059669;
+    --accent-2: #0284c7;
+    --accent-text: #ffffff;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --purple: #7c3aed;
+    --dock-bg: #ffffff;
+    --input-bg: #f8fafc;
+    --card-bg: #f8fafc;
+    --splash-bg: linear-gradient(145deg, #e0f2fe, #ecfdf5);
+    --user-bubble: linear-gradient(135deg, #0d9488, #0891b2);
+  }
+
+  body.theme-free-dark {
+    --bg: #090d16;
+    --panel: #111827;
+    --panel-2: #182235;
+    --border: #24324d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-2: #06b6d4;
+    --accent-text: #041311;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --purple: #8b5cf6;
+    --dock-bg: #060911;
+    --input-bg: #0b111e;
+    --card-bg: #0d1424;
+    --splash-bg: linear-gradient(145deg, #0f172a, #132238);
+    --user-bubble: linear-gradient(135deg, #0d9488, #0891b2);
+  }
+
+  body.theme-cheap {
+    --bg: #f4fce3;
+    --panel: #ffffff;
+    --panel-2: #e9fac8;
+    --border: #c0eb75;
+    --text: #1b2e05;
+    --muted: #4d6b22;
+    --accent: #82c91e;
+    --accent-2: #5c940d;
+    --accent-text: #132202;
+    --warn: #e67700;
+    --danger: #c92a2a;
+    --purple: #7048e8;
+    --dock-bg: #f8ffeb;
+    --input-bg: #f4fce3;
+    --card-bg: #f7fde8;
+    --splash-bg: linear-gradient(145deg, #e9fac8, #d8f5a2);
+    --user-bubble: linear-gradient(135deg, #74b816, #5c940d);
+  }
+
+  body.theme-main {
+    --bg: #18080b;
+    --panel: #260d12;
+    --panel-2: #36131a;
+    --border: #59202b;
+    --text: #fff0f3;
+    --muted: #d49ba5;
+    --accent: #f43f5e;
+    --accent-2: #fb7185;
+    --accent-text: #ffffff;
+    --warn: #fbbf24;
+    --danger: #ff4d6d;
+    --purple: #c084fc;
+    --dock-bg: #120508;
+    --input-bg: #1e0a0e;
+    --card-bg: #220b10;
+    --splash-bg: linear-gradient(145deg, #2b0e14, #45141e);
+    --user-bubble: linear-gradient(135deg, #be123c, #9f1239);
+  }
+
+  body.theme-anchor {
+    --bg: #f3ead8;
+    --panel: #fbf7ef;
+    --panel-2: #e8dcc5;
+    --border: #cbb794;
+    --text: #2f2415;
+    --muted: #6b583e;
+    --accent: #b07d3b;
+    --accent-2: #8c5e24;
+    --accent-text: #ffffff;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --purple: #6d28d9;
+    --dock-bg: #f7f1e3;
+    --input-bg: #f5eedf;
+    --card-bg: #f7f1e3;
+    --splash-bg: linear-gradient(145deg, #eadbc0, #dfca9f);
+    --user-bubble: linear-gradient(135deg, #a67232, #855821);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--host-bottom-offset);
+    height: calc(100dvh - var(--host-bottom-offset));
+    min-height: 0;
+    width: 100%;
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 20;
+    gap: 6px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--accent-text);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .avatar-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hdr-avatar-img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: none;
+  }
+  .brand-title { font-size: 14px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .brand-sub { font-size: 10.5px; color: var(--accent-2); font-weight: 600; white-space: nowrap; }
+  .header-stats { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill-badge {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text);
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .pill-pts { color: var(--warn); border-color: rgba(217, 119, 6, 0.4); }
+  .pill-tier { color: var(--accent); border-color: rgba(5, 150, 105, 0.4); }
+  .pill-acct { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+  #exam-lock-banner {
+    display: none;
+    background: var(--warn);
+    color: #1c1000;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 19;
+  }
+
+  #recovery-banner {
+    display: none;
+    background: #fee2e2;
+    color: #991b1b;
+    border-bottom: 1px solid #fca5a5;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 19;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .page-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px;
+    background: var(--bg);
+  }
+  .page-view.active { display: flex; }
+  #chat-view.active { padding: 0; overflow: hidden; }
+
+  #chat-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+  .msg {
+    max-width: 90%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 13.8px;
+    line-height: 1.52;
+    word-wrap: break-word;
+    animation: fadeIn 0.16s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-ai {
+    align-self: flex-start;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: var(--user-bubble);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-sys {
+    align-self: center;
+    background: rgba(124, 58, 237, 0.14);
+    border: 1px solid rgba(124, 58, 237, 0.35);
+    color: var(--purple);
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .msg-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+  }
+  .msg-user .msg-meta { color: rgba(255,255,255,0.85); }
+
+  .composer-wrap {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 7px 10px 8px;
+    flex-shrink: 0;
+  }
+  .helper-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 7px;
+    scrollbar-width: none;
+  }
+  .helper-bar::-webkit-scrollbar { display: none; }
+  .helper-chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .helper-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+  .helper-chip.mention-chip {
+    border-color: var(--accent-2);
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+  .input-row { display: flex; align-items: flex-end; gap: 7px; }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  #chat-input {
+    flex: 1;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 14px;
+    resize: none;
+    max-height: 96px;
+    min-height: 38px;
+    outline: none;
+    font-family: inherit;
+  }
+  #send-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-text);
+    font-weight: 700;
+    border: none;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+
+  nav.dock {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--dock-bg);
+    border-top: 1px solid var(--border);
+    padding: 6px 2px max(6px, env(safe-area-inset-bottom));
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .dock-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 1px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .dock-btn span.ico { font-size: 15px; pointer-events: none; }
+  .dock-btn.active { color: var(--accent); font-weight: 800; }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .page-inner { max-width: 780px; width: 100%; margin: 0 auto; }
+
+  /* Full-Screen Tool Overlays (hidden cleanly until .open) */
+  .fullscreen-tool {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--host-bottom-offset);
+    background: var(--bg);
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .fullscreen-tool.open { display: flex; }
+  .fs-tool-inner { max-width: 820px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+
+  /* Half-Screen Promo Ad Overlay */
+  #promo-ad-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--host-bottom-offset);
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  #promo-ad-overlay.open { display: flex; }
+  .promo-half-sheet {
+    height: 52%;
+    min-height: 310px;
+    max-height: 500px;
+    background: var(--panel);
+    border-top: 3px solid var(--accent);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 16px;
+    overflow-y: auto;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Modals / Drawers */
+  .drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--host-bottom-offset);
+    background: rgba(4, 7, 13, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .drawer.open { display: flex; }
+  .drawer-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    max-width: 620px;
+    width: 100%;
+    margin: auto;
+  }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .close-btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+
+  .btn {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: manipulation;
+  }
+  .btn-sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-warn { background: var(--warn); color: #ffffff; }
+  .btn-danger { background: var(--danger); color: #ffffff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  .card-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .card-sub {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  input, select, textarea.field {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(2, 132, 199, 0.14);
+    color: var(--accent-2);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .splash-banner {
+    text-align: center;
+    padding: 14px 12px;
+    background: var(--splash-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    font-size: 13.5px;
+    touch-action: manipulation;
+  }
+  .quiz-opt.correct { background: rgba(16,185,129,0.2); border-color: var(--accent); }
+  .quiz-opt.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); }
+  .fc-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 9px;
+  }
+  .step-ladder { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 10px; }
+  .ladder-node {
+    flex: 1;
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .ladder-node.active { border-color: var(--warn); color: var(--warn); background: rgba(245, 158, 11, 0.14); }
+  .ladder-node.done { border-color: var(--accent); color: var(--accent); background: rgba(16, 185, 129, 0.14); }
+
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 8px 9px; text-align: left; vertical-align: top; }
+  table.data-table th { background: var(--panel-2); font-weight: 700; }
+  .ph-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 8px; margin-bottom: 5px; font-weight: 700; font-size: 13px; }
+  .tab-bar { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+  .tab-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .tab-pill.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .chart-wrap {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 6px;
+  }
+  .topic-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .topic-check {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .topic-check.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div>
+        <div class="brand-title">Catalyst AI</div>
+        <div class="brand-sub">by ChangeAI • Chemistry</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <button type="button" class="pill-badge" id="theme-toggle-btn" data-action="toggle-theme" title="Toggle Light/Dark (Free Plan)" style="display:none;">🌙</button>
+      <button type="button" class="pill-badge pill-pts" data-action="open-account" data-tab="points" title="Points Balance & Daily Cap">
+        ⚡ <span id="hdr-pts">0</span> pts
+      </button>
+      <button type="button" class="pill-badge pill-tier" data-action="nav-page" data-page="plans-page" data-dock="6">
+        <span id="hdr-tier">No Account</span>
+      </button>
+      <button type="button" class="pill-badge pill-acct" data-action="open-account" data-tab="details">
+        <img id="hdr-avatar-img" class="hdr-avatar-img" alt="Avatar" />
+        <span id="hdr-avatar-ico">👤</span>
+        <span id="hdr-acct-label">Sign Up</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="recovery-banner">
+    <span>⚠️ Safe Startup Recovery recovered corrupted local storage.</span>
+    <button type="button" class="btn btn-sm btn-danger" data-action="hard-reset">Reset App Data</button>
+  </div>
+
+  <div id="exam-lock-banner">
+    <span>🔒 EXAM SIMULATION ACTIVE — AI Chat is locked. Chem Tools remain available.</span>
+    <button type="button" class="btn btn-sm" style="background:#1c1000;color:#fff;" data-action="end-exam-sim">Submit / Exit Exam</button>
+  </div>
+
+  <div class="workspace">
+    <!-- PAGE 1: CHAT -->
+    <section id="chat-view" class="page-view active">
+      <div id="chat-locked-screen" style="display:none;flex:1;align-items:center;justify-content:center;padding:24px;text-align:center;">
+        <div class="card-box" style="max-width:440px;">
+          <div style="font-size:34px;margin-bottom:8px;">🔒</div>
+          <h3>AI Chat Denied During Exam Simulation</h3>
+          <p style="font-size:13px;color:var(--muted);margin:8px 0 14px;">
+            You are currently in a <strong>Higher Anchor Exam Simulation</strong>. AI assistance is disabled until you finish or exit the exam, though you may freely open <strong>Chem Tools</strong>.
+          </p>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn btn-sec" data-action="nav-page" data-page="tools-page" data-dock="3">Open Chem Tools</button>
+            <button type="button" class="btn" data-action="nav-page" data-page="quiz-page" data-dock="1">Return to Exam</button>
+          </div>
+        </div>
+      </div>
+
+      <main id="chat-container"></main>
+      <div class="composer-wrap" id="chat-composer">
+        <div class="helper-bar">
+          <button type="button" class="helper-chip mention-chip" data-action="insert-ai">@AI Summon</button>
+          <button type="button" class="helper-chip active" data-action="set-mode" data-mode="standard">🧪 Standard Tutor</button>
+          <button type="button" class="helper-chip" data-action="set-mode" data-mode="simple">💡 Explain Simply</button>
+          <button type="button" class="helper-chip" data-action="set-mode" data-mode="steps">📐 Step-by-Step Calc</button>
+          <button type="button" class="helper-chip" data-action="set-mode" data-mode="marking">✅ Marking Scheme</button>
+          <button type="button" class="helper-chip" data-action="set-mode" data-mode="balancer">⚖️ Check My Steps</button>
+        </div>
+        <div class="input-row">
+          <button type="button" class="icon-btn" data-action="trigger-attach" title="Upload Notes / Image">📎</button>
+          <input type="file" id="file-input" accept="image/*,.pdf,.txt" style="display:none;" />
+          <textarea id="chat-input" rows="1" placeholder="Ask any chemistry question, formula (e.g. Mr of H2SO4), or @AI..."></textarea>
+          <button type="button" id="send-btn" data-action="send-msg">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: QUIZZES & EXAM SIMULATION -->
+    <section id="quiz-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>📝 Catalyst Quizzes & Exam Simulation</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+
+        <div class="card-box" id="quiz-setup-box">
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px;color:var(--muted);">Quiz Mode</label>
+              <select id="quiz-source-select">
+                <option value="topic">Standard Topic Quiz (10–25 Qs)</option>
+                <option value="speed">Timed MCQ Speed Drill (10–25 Qs)</option>
+                <option value="weakspot">🌳 Weak-Spot Tree Drill</option>
+                <option value="anchor_sim">🎓 Higher Anchor Exam Simulation (AI Chat Locked)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--muted);">Number of Questions (10–25)</label>
+              <select id="quiz-count-select">
+                <option value="10">10 Questions (Escalating Difficulty)</option>
+                <option value="15" selected>15 Questions (Escalating Difficulty)</option>
+                <option value="20">20 Questions (Escalating Difficulty)</option>
+                <option value="25">25 Questions (Full High-Interval Set)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="standard-topic-wrap">
+            <label style="font-size:12px;color:var(--muted);">Focus Topic (All topics available on all plans)</label>
+            <input type="text" id="quiz-topic-input" placeholder="e.g. All Topics, Moles, Electrolysis, Organic, Acids & Bases..." />
+          </div>
+
+          <div id="anchor-sim-wrap" style="display:none;" class="card-sub">
+            <strong style="font-size:12.5px;color:var(--accent);">🎓 Higher Anchor Exam Simulation — Select Exam Concepts at Will</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+              Chem Tools stay open during this exam, while AI Chat access is denied until submission.
+            </p>
+            <div class="topic-chip-grid" id="sim-topic-chips">
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Stoichiometry">Stoichiometry & Moles</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Acids & Bases">Acids, Bases & Salts</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Electrochemistry">Electrochemistry</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Bonding">Structure & Bonding</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Qualitative Analysis">Qualitative Analysis</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Organic Chemistry">Organic Chemistry</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Rates & Energetics">Rates & Energetics</div>
+              <div class="topic-check selected" data-action="toggle-chip" data-topic="Periodic Table">Periodic Table & Metals</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12px;color:var(--muted);">Scoring Rule</label>
+              <select id="exam-mode-select">
+                <option value="normal">📘 Normal Mode (+1 / 0 penalty)</option>
+                <option value="olympiad">🏆 Olympiad Mode (+1 / -1 penalty)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" class="btn" style="width:100%;margin-bottom:8px;" data-action="start-quiz">Start Quiz / Exam</button>
+            </div>
+          </div>
+          <p id="exam-mode-hint" style="font-size:11.5px;color:var(--accent-2);">
+            Difficulty escalates across high intervals (Level 1 Foundation → Level 2 Application → Level 3 Analysis → Level 4 Exam Mastery).
+          </p>
+        </div>
+
+        <div id="active-quiz-box" class="card-box" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <span id="quiz-progress" style="font-weight:700;">Question 1/15</span>
+            <span class="tag" id="quiz-diff-badge">Interval 1: Foundation</span>
+            <span id="quiz-live-score" style="font-weight:700;color:var(--accent);">Marks: 0</span>
+            <span id="quiz-timer" style="color:var(--warn);font-weight:700;"></span>
+          </div>
+          <p id="quiz-q-text" style="font-weight:700;font-size:14.5px;margin:10px 0;"></p>
+          <div id="quiz-options"></div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;">
+            <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="tools-page" data-dock="3">⚗️ Open Chem Tools</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="finish-quiz">Finish Early</button>
+          </div>
+        </div>
+
+        <div id="quiz-result-box" class="card-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: FLASHCARDS -->
+    <section id="fc-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>🗂️ Error & Concept Flashcards</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+        <div class="card-box">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input type="text" id="fc-custom-topic" placeholder="Generate on-request card (Higher Anchor)..." style="margin:0;" />
+            <button type="button" class="btn btn-sm" data-action="create-card">+ Card</button>
+          </div>
+          <div style="display:flex;gap:6px;font-size:12px;">
+            <button type="button" class="btn btn-sec btn-sm" data-action="filter-fc" data-filter="all">All Cards</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="filter-fc" data-filter="tricky">Still Tricky</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="filter-fc" data-filter="mastered">Mastered</button>
+          </div>
+        </div>
+        <div id="fc-list"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: CHEM TOOLS -->
+    <section id="tools-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>⚗️ Chem Tools — Full-Screen Lab Suite</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+          Tap any tool below to open it in dedicated full-screen mode. Available anytime—including during Higher Anchor Exam Simulations.
+        </p>
+        <div class="grid-2">
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-calculator">
+            <div style="font-size:22px;margin-bottom:4px;">🧮</div>
+            <strong>Chemistry Process Calculator</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Volume, Molar Mass, Concentration, Mass, Moles, Particles, % Yield, Empirical & Molecular Formula.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-anions">
+            <div style="font-size:22px;margin-bottom:4px;">🧪</div>
+            <strong>Test for Anions Data Sheet</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">CO₃²⁻, Cl⁻, Br⁻, I⁻, NO₃⁻, SO₄²⁻, SO₃²⁻ reagents & precipitate tests.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-cations">
+            <div style="font-size:22px;margin-bottom:4px;">🔥</div>
+            <strong>Test for Cations Data Sheet</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Aqueous NaOH, aqueous NH₃ precipitates & flame test colors.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-gases">
+            <div style="font-size:22px;margin-bottom:4px;">💨</div>
+            <strong>Test for Gases Data Sheet</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">H₂, O₂, CO₂, Cl₂, NH₃, SO₂ standard laboratory identification tests.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-polyatomic">
+            <div style="font-size:22px;margin-bottom:4px;">⚛️</div>
+            <strong>Polyatomic Ion Data Sheet</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Complete reference of charges, formulas, and valencies for formula writing.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;" data-action="open-tool" data-tool="tool-indicator">
+            <div style="font-size:22px;margin-bottom:4px;">🌈</div>
+            <strong>Universal Indicator Chart</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Full pH 0–14 color spectrum, H⁺/OH⁻ balance & everyday examples.</p>
+          </div>
+          <div class="card-box" style="cursor:pointer;grid-column:span 2;" data-action="open-tool" data-tool="tool-glossary">
+            <div style="font-size:22px;margin-bottom:4px;">📖</div>
+            <strong>Chemistry Reference Glossary</strong>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Searchable exam definitions across physical, inorganic, analytical, and organic chemistry.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: MONTHLY PRODUCTIVITY & ANALYTICS -->
+    <section id="prod-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>📈 Monthly Productivity & Analytics</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+
+        <div id="prod-locked-screen" class="card-box" style="display:none;text-align:center;padding:28px 16px;">
+          <div style="font-size:32px;margin-bottom:8px;">🔒</div>
+          <h4>Monthly Analytics Locked in No Account Mode</h4>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 14px;">
+            Sign in or create a free Catalyst AI account to unlock real-time monthly quiz graphs, point tracking, diagnostic analysis, and reset controls.
+          </p>
+          <button type="button" class="btn btn-sm" data-action="open-account" data-tab="details">Sign Up / Sign In to Unlock</button>
+        </div>
+
+        <div id="prod-dashboard">
+          <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:13px;" id="prod-month-label">Current Month Tracking</strong>
+              <div style="font-size:11px;color:var(--muted);" id="prod-last-updated">Live sync active</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sec btn-sm" data-action="prod-update">🔄 Update</button>
+              <button type="button" class="btn btn-sm" data-action="prod-analysis">📊 Analysis</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="prod-reset">🗑️ Reset</button>
+            </div>
+          </div>
+
+          <div id="prod-analysis-panel" class="card-box" style="display:none;border-color:var(--accent-2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13px;color:var(--accent-2);">📊 Quantitative Study Analysis</strong>
+              <button type="button" class="close-btn" data-action="close-prod-analysis">✕</button>
+            </div>
+            <div id="prod-analysis-body" style="font-size:12.5px;line-height:1.5;"></div>
+          </div>
+
+          <div class="card-box" style="border-color:var(--purple);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <div>
+                <strong style="font-size:13px;color:var(--purple);">✨ AI Study Interpretation</strong>
+                <span class="tag" style="margin-left:4px;">Main & Higher Anchor Exclusive</span>
+              </div>
+              <button type="button" class="btn btn-sm" style="background:var(--purple);color:#fff;" data-action="prod-ai-interp">Run AI Interpretation</button>
+            </div>
+            <div id="prod-ai-interp-body" style="font-size:12.5px;color:var(--muted);line-height:1.5;">
+              Tap <strong>Run AI Interpretation</strong> for a personalized diagnosis of your score trajectory, weak topics, and point efficiency.
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card-box">
+              <div style="font-size:11px;color:var(--muted);">Monthly Avg Quiz Score</div>
+              <div style="font-size:20px;font-weight:800;color:var(--accent);" id="stat-avg-quiz">—</div>
+            </div>
+            <div class="card-box">
+              <div style="font-size:11px;color:var(--muted);">Monthly Points Gained</div>
+              <div style="font-size:20px;font-weight:800;color:var(--warn);" id="stat-month-gain">0 pts</div>
+            </div>
+            <div class="card-box">
+              <div style="font-size:11px;color:var(--muted);">Monthly Points Spent</div>
+              <div style="font-size:20px;font-weight:800;color:var(--danger);" id="stat-month-spent">0 pts</div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h4 style="font-size:13.5px;margin-bottom:4px;">🎯 Recent Quiz Improvement & Scores (Current Month)</h4>
+            <p style="font-size:11.5px;color:var(--muted);">Updates automatically after every quiz or exam simulation.</p>
+            <div class="chart-wrap" id="chart-quiz-scores"></div>
+          </div>
+
+          <div class="card-box">
+            <h4 style="font-size:13.5px;margin-bottom:4px;">⚡ Monthly Point Gains (Streaks, Quizzes & Top-Ups)</h4>
+            <p style="font-size:11.5px;color:var(--muted);">Actual points earned across Weeks 1–4 of the current month.</p>
+            <div class="chart-wrap" id="chart-point-gains"></div>
+          </div>
+
+          <div class="card-box">
+            <h4 style="font-size:13.5px;margin-bottom:4px;">💸 Monthly Point Spending (Perks, Trials & Invites)</h4>
+            <p style="font-size:11.5px;color:var(--muted);">Actual points spent across Weeks 1–4 vs. your daily tier spend cap.</p>
+            <div class="chart-wrap" id="chart-point-spending"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: GROUP ROOM -->
+    <section id="group-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>👥 Group AI Study Room</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Active Study Room</strong>
+            <span class="tag" id="group-limit-tag">Solo</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin:6px 0;">
+            Room Members (<span id="group-count">1</span>): <strong id="group-members">You (Host)</strong>
+          </p>
+          <p style="font-size:12px;color:var(--accent-2);margin-bottom:10px;">
+            In a group chat, Catalyst AI stays quiet during peer discussion until summoned with <strong>@AI</strong> or the <strong>@AI Summon</strong> button.
+          </p>
+          <div class="grid-2">
+            <button type="button" class="btn btn-sm" data-action="invite-group" data-nonuser="0">+ Invite Catalyst User (15 pts extra)</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="invite-group" data-nonuser="1">+ Invite Non-User (30 pts extra)</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h4 style="font-size:13px;margin-bottom:6px;">Invite from Your Catalyst AI Friends</h4>
+          <div id="group-friends-quick-list" style="font-size:12.5px;color:var(--muted);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: PLANS & SUBSCRIPTIONS -->
+    <section id="plans-page" class="page-view">
+      <div class="page-inner">
+        <div class="page-head">
+          <h3>💎 Catalyst AI Plans & Upgrades</h3>
+          <button type="button" class="btn btn-sec btn-sm" data-action="nav-page" data-page="chat-view" data-dock="0">← Chat</button>
+        </div>
+
+        <div class="card-box">
+          <strong style="font-size:12.5px;">🔑 Access / Voucher Code</strong>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input type="text" id="beta-code-input" placeholder="Enter access code..." style="margin:0;" />
+            <button type="button" class="btn btn-sm" data-action="redeem-code">Apply</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Free Plan ($0.00)</strong>
+            <span class="tag">Original Light & Dark Mode</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:5px 0;">
+            • Brief notes + step-by-step calculations (all topics)<br/>
+            • Max <strong>500 points/day</strong> spend limit • 2 attachments/day • Promo ads included
+          </p>
+          <button type="button" class="btn btn-sec btn-sm" data-action="select-plan" data-tier="free" data-amount="0">Select Free Plan</button>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Cheap Version ($0.99 / 72 Hours)</strong>
+            <span class="tag">Bright Yellowish Green Theme</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:5px 0;">
+            • Detailed exam bullet points + step-by-step calculations with explanations<br/>
+            • Zero promo ads • Up to 4 group users • 10 attachments/day • Max <strong>1,500 points/day</strong> spend limit
+          </p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-action="select-plan" data-tier="cheap" data-amount="0.99">Pay $0.99 (EcoCash)</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="cheap" data-cost="300">Unlock 7 Days Free (300 pts)</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Main Offer ($2.99 / Month)</strong>
+            <span class="tag">Dark Reddish Hue Theme</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:5px 0;">
+            • Paragraphed & detailed notes + refined bullet points + step-by-step explanations + AI Study Interpretation<br/>
+            • Zero promo ads • Up to 6 group users • 30 attachments/day • Max <strong>3,000 points/day</strong> spend limit
+          </p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-action="select-plan" data-tier="main" data-amount="2.99">Pay $2.99 (EcoCash)</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="main" data-cost="600">Unlock 7 Days Free (600 pts)</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Higher Anchor ($4.99 / Month)</strong>
+            <span class="tag">Sandy Brown Beige Theme</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:5px 0;">
+            • Full detailed paragraphed notes & explanations + advanced reasoning + AI Study Interpretation<br/>
+            • <strong>Higher Anchor Exam Simulation</strong> (custom concepts, Chem Tools allowed, AI Chat denied)<br/>
+            • Zero promo ads • Unlimited invites & attachments • <strong>Unlimited points/day</strong> spend limit
+          </p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-warn btn-sm" data-action="select-plan" data-tier="anchor" data-amount="4.99">Pay $4.99 (EcoCash)</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="anchor" data-cost="900">Unlock 7 Days Free (900 pts)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 7-OPTION BOTTOM DOCK -->
+  <nav class="dock" id="bottom-dock">
+    <button type="button" class="dock-btn active" data-action="nav-page" data-page="chat-view" data-dock="0"><span class="ico">💬</span>Chat</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="quiz-page" data-dock="1"><span class="ico">📝</span>Quizzes</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="fc-page" data-dock="2"><span class="ico">🗂️</span>Cards</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="tools-page" data-dock="3"><span class="ico">⚗️</span>Tools</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="prod-page" data-dock="4"><span class="ico">📈</span>Track</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="group-page" data-dock="5"><span class="ico">👥</span>Group</button>
+    <button type="button" class="dock-btn" data-action="nav-page" data-page="plans-page" data-dock="6"><span class="ico">💎</span>Plans</button>
+  </nav>
+</div>
+
+<!-- FULL-SCREEN CHEM TOOLS -->
+<div id="tool-calculator" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head">
+      <h3>🧮 Chemistry Process Calculator</h3>
+      <button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button>
+    </div>
+    <div class="card-box">
+      <label style="font-size:12px;color:var(--muted);">Select Calculation Process</label>
+      <select id="proc-calc-type">
+        <option value="moles">1. Number of Moles (n = m / Mr)</option>
+        <option value="mass">2. Mass (m = n × Mr)</option>
+        <option value="molar_mass">3. Molar Mass (Mr = m / n)</option>
+        <option value="concentration">4. Concentration (c = n / V)</option>
+        <option value="volume">5. Volume (Solution V = n / c OR Gas at RTP V = n × 24 dm³)</option>
+        <option value="particles">6. Number of Particles (N = n × 6.02 × 10²³)</option>
+        <option value="yield">7. Percentage Yield (% Yield = Actual / Theoretical × 100)</option>
+        <option value="empirical">8. Empirical Formula (from Mass or % Composition)</option>
+        <option value="molecular">9. Molecular Formula (from Empirical Formula & Mr)</option>
+      </select>
+      <div id="proc-calc-fields"></div>
+      <button type="button" class="btn" style="width:100%;" data-action="run-proc-calc">Calculate & Show Working</button>
+    </div>
+    <div id="proc-calc-result" class="card-box" style="display:none;font-size:13.5px;line-height:1.55;"></div>
+  </div>
+</div>
+
+<div id="tool-anions" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>🧪 Test for Anions Data Sheet</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <div class="card-box" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>Anion</th><th>Test Procedure</th><th>Positive Result</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Carbonate (CO₃²⁻)</strong></td><td>Add dilute acid (e.g. dilute HCl or HNO₃).</td><td>Effervescence; gas turns limewater milky (CO₂).</td></tr>
+          <tr><td><strong>Chloride (Cl⁻)</strong></td><td>Acidify with dilute HNO₃, add aqueous AgNO₃.</td><td>White precipitate (AgCl) soluble in dilute NH₃(aq).</td></tr>
+          <tr><td><strong>Bromide (Br⁻)</strong></td><td>Acidify with dilute HNO₃, add aqueous AgNO₃.</td><td>Cream precipitate (AgBr) sparingly soluble in conc. NH₃(aq).</td></tr>
+          <tr><td><strong>Iodide (I⁻)</strong></td><td>Acidify with dilute HNO₃, add aqueous AgNO₃.</td><td>Yellow precipitate (AgI), insoluble in aqueous ammonia.</td></tr>
+          <tr><td><strong>Nitrate (NO₃⁻)</strong></td><td>Add aqueous NaOH, then aluminium foil; warm gently.</td><td>Ammonia gas (NH₃) turns damp red litmus paper blue.</td></tr>
+          <tr><td><strong>Sulfate (SO₄²⁻)</strong></td><td>Acidify with dilute HNO₃/HCl, add aqueous Ba(NO₃)₂ or BaCl₂.</td><td>White precipitate (BaSO₄), insoluble in excess dilute acid.</td></tr>
+          <tr><td><strong>Sulfite (SO₃²⁻)</strong></td><td>Add dilute HCl, warm gently, test gas with acidified KMnO₄.</td><td>SO₂ gas turns purple acidified KMnO₄ colorless.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tool-cations" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>🔥 Test for Cations Data Sheet</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <div class="card-box" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>Cation</th><th>Effect of Aqueous NaOH</th><th>Effect of Aqueous Ammonia (NH₃)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Aluminium (Al³⁺)</strong></td><td>White ppt, soluble in excess (colorless solution).</td><td>White ppt, insoluble in excess.</td></tr>
+          <tr><td><strong>Ammonium (NH₄⁺)</strong></td><td>NH₃ produced on warming (damp red litmus turns blue).</td><td>—</td></tr>
+          <tr><td><strong>Calcium (Ca²⁺)</strong></td><td>White ppt, insoluble in excess.</td><td>No ppt or very slight white ppt.</td></tr>
+          <tr><td><strong>Chromium(III) (Cr³⁺)</strong></td><td>Green ppt, soluble in excess (green solution).</td><td>Grey-green ppt, insoluble in excess.</td></tr>
+          <tr><td><strong>Copper(II) (Cu²⁺)</strong></td><td>Light blue ppt, insoluble in excess.</td><td>Light blue ppt, soluble in excess (deep blue solution).</td></tr>
+          <tr><td><strong>Iron(II) (Fe²⁺)</strong></td><td>Green ppt, insoluble in excess (turns brown on standing).</td><td>Green ppt, insoluble in excess.</td></tr>
+          <tr><td><strong>Iron(III) (Fe³⁺)</strong></td><td>Red-brown ppt, insoluble in excess.</td><td>Red-brown ppt, insoluble in excess.</td></tr>
+          <tr><td><strong>Zinc (Zn²⁺)</strong></td><td>White ppt, soluble in excess (colorless solution).</td><td>White ppt, soluble in excess (colorless solution).</td></tr>
+        </tbody>
+      </table>
+      <h4 style="font-size:13px;margin:12px 0 6px;color:var(--warn);">Flame Test Colors</h4>
+      <table class="data-table">
+        <thead><tr><th>Metal Ion</th><th>Flame Color</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Lithium (Li⁺)</strong></td><td>Crimson / Red</td></tr>
+          <tr><td><strong>Sodium (Na⁺)</strong></td><td>Yellow</td></tr>
+          <tr><td><strong>Potassium (K⁺)</strong></td><td>Lilac</td></tr>
+          <tr><td><strong>Calcium (Ca²⁺)</strong></td><td>Brick red / Orange-red</td></tr>
+          <tr><td><strong>Barium (Ba²⁺)</strong></td><td>Apple green</td></tr>
+          <tr><td><strong>Copper(II) (Cu²⁺)</strong></td><td>Blue-green</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tool-gases" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>💨 Test for Gases Data Sheet</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <div class="card-box" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>Gas</th><th>Test and Test Result</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ammonia (NH₃)</strong></td><td>Turns damp red litmus paper blue.</td></tr>
+          <tr><td><strong>Carbon dioxide (CO₂)</strong></td><td>Turns limewater [aqueous Ca(OH)₂] milky/cloudy.</td></tr>
+          <tr><td><strong>Chlorine (Cl₂)</strong></td><td>Bleaches damp litmus paper white.</td></tr>
+          <tr><td><strong>Hydrogen (H₂)</strong></td><td>Extinguishes a lighted splint with a 'squeaky pop'.</td></tr>
+          <tr><td><strong>Oxygen (O₂)</strong></td><td>Relights a glowing wooden splint.</td></tr>
+          <tr><td><strong>Sulfur dioxide (SO₂)</strong></td><td>Turns acidified aqueous KMnO₄ from purple to colorless.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tool-polyatomic" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>⚛️ Polyatomic Ion Data Sheet</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <div class="card-box" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>Ion Name</th><th>Formula</th><th>Charge</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Ammonium</td><td><strong>NH₄⁺</strong></td><td>+1</td><td>NH₄Cl, (NH₄)₂SO₄</td></tr>
+          <tr><td>Hydroxide</td><td><strong>OH⁻</strong></td><td>-1</td><td>NaOH, Ca(OH)₂</td></tr>
+          <tr><td>Nitrate</td><td><strong>NO₃⁻</strong></td><td>-1</td><td>KNO₃, Cu(NO₃)₂</td></tr>
+          <tr><td>Hydrogencarbonate</td><td><strong>HCO₃⁻</strong></td><td>-1</td><td>NaHCO₃</td></tr>
+          <tr><td>Manganate(VII)</td><td><strong>MnO₄⁻</strong></td><td>-1</td><td>KMnO₄</td></tr>
+          <tr><td>Ethanoate</td><td><strong>CH₃COO⁻</strong></td><td>-1</td><td>CH₃COONa</td></tr>
+          <tr><td>Carbonate</td><td><strong>CO₃²⁻</strong></td><td>-2</td><td>CaCO₃, Na₂CO₃</td></tr>
+          <tr><td>Sulfate</td><td><strong>SO₄²⁻</strong></td><td>-2</td><td>H₂SO₄, Al₂(SO₄)₃</td></tr>
+          <tr><td>Sulfite</td><td><strong>SO₃²⁻</strong></td><td>-2</td><td>Na₂SO₃</td></tr>
+          <tr><td>Dichromate(VI)</td><td><strong>Cr₂O₇²⁻</strong></td><td>-2</td><td>K₂Cr₂O₇</td></tr>
+          <tr><td>Phosphate</td><td><strong>PO₄³⁻</strong></td><td>-3</td><td>Ca₃(PO₄)₂</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tool-indicator" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>🌈 Universal Indicator pH Chart</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <div class="card-box">
+      <div class="ph-row" style="background:#dc2626;color:#fff;"><span>pH 0–1 • Red</span><span>Strong Acid (HCl, H₂SO₄)</span></div>
+      <div class="ph-row" style="background:#ea580c;color:#fff;"><span>pH 2–3 • Dark Orange</span><span>Moderate Acid (Lemon juice)</span></div>
+      <div class="ph-row" style="background:#f59e0b;color:#000;"><span>pH 4 • Orange-Yellow</span><span>Weak Acid (Ethanoic acid)</span></div>
+      <div class="ph-row" style="background:#facc15;color:#000;"><span>pH 5–6 • Yellow</span><span>Very Weak Acid (Milk)</span></div>
+      <div class="ph-row" style="background:#16a34a;color:#fff;"><span>pH 7 • Green</span><span>Neutral ([H⁺] = [OH⁻], Pure Water)</span></div>
+      <div class="ph-row" style="background:#0d9488;color:#fff;"><span>pH 8–9 • Turquoise</span><span>Weak Alkali (Baking soda)</span></div>
+      <div class="ph-row" style="background:#2563eb;color:#fff;"><span>pH 10–11 • Blue</span><span>Moderate Alkali (Ammonia)</span></div>
+      <div class="ph-row" style="background:#4f46e5;color:#fff;"><span>pH 12 • Indigo</span><span>Strong Alkali (Soapy water)</span></div>
+      <div class="ph-row" style="background:#7e22ce;color:#fff;"><span>pH 13–14 • Violet</span><span>Very Strong Alkali (NaOH, KOH)</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="tool-glossary" class="fullscreen-tool">
+  <div class="fs-tool-inner">
+    <div class="page-head"><h3>📖 Chemistry Reference Glossary</h3><button type="button" class="close-btn" data-action="close-tools">← Back to Chem Tools</button></div>
+    <input type="text" id="glossary-search" placeholder="Search chemistry terms (e.g. isotope, enthalpy, redox, catalyst)..." />
+    <div id="glossary-list"></div>
+  </div>
+</div>
+
+<!-- HALF-SCREEN PROMO AD OVERLAY -->
+<div id="promo-ad-overlay">
+  <div class="promo-half-sheet">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="tag">Catalyst AI Premium Comparison</span>
+        <button type="button" class="close-btn" data-action="close-promo">Close Ad ✕</button>
+      </div>
+      <h3 style="font-size:16px;margin-bottom:4px;">Upgrade Catalyst AI — Study Without Limits</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+        Compare our plans against Free (ad-free experience, higher daily point spend caps, deeper AI notes & custom themes):
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="data-table" style="font-size:11px;">
+          <thead>
+            <tr><th>Feature</th><th>Free ($0)</th><th>Cheap ($0.99/72h)</th><th>Main ($2.99/mo)</th><th>Anchor ($4.99/mo)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AI Chat Depth</strong></td><td>Brief notes + calc</td><td>Exam bullets + calc</td><td>Detailed paragraphs + bullets</td><td>Full notes + advanced reasoning</td></tr>
+            <tr><td><strong>Promo Ads</strong></td><td>Half-screen ads</td><td><strong>Zero Ads</strong></td><td><strong>Zero Ads</strong></td><td><strong>Zero Ads</strong></td></tr>
+            <tr><td><strong>Daily Spend Cap</strong></td><td>500 pts/day</td><td>1,500 pts/day</td><td>3,000 pts/day</td><td><strong>Unlimited</strong></td></tr>
+            <tr><td><strong>Analytics</strong></td><td>Charts + Analysis</td><td>Charts + Analysis</td><td><strong>+ AI Interpretation</strong></td><td><strong>+ AI Interpretation & Exam Sim</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn" style="flex:1;" data-action="promo-view-plans">View Plans & EcoCash</button>
+      <button type="button" class="btn btn-sec" data-action="close-promo">Continue Free</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT MANAGER DRAWER -->
+<div id="account-drawer" class="drawer">
+  <div class="drawer-card">
+    <div class="drawer-head">
+      <h3>👤 Catalyst AI Account Manager</h3>
+      <button type="button" class="close-btn" data-action="close-drawers">✕</button>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" class="tab-pill active" id="acct-tab-details" data-action="switch-acct-tab" data-tab="details">Account & Sign Up</button>
+      <button type="button" class="tab-pill" id="acct-tab-points" data-action="switch-acct-tab" data-tab="points">⚡ Points & Trials</button>
+      <button type="button" class="tab-pill" id="acct-tab-plan" data-action="switch-acct-tab" data-tab="plan">💳 Payment Plan</button>
+      <button type="button" class="tab-pill" id="acct-tab-friends" data-action="switch-acct-tab" data-tab="friends">🤝 Catalyst Friends</button>
+    </div>
+
+    <div id="acct-panel-details">
+      <div id="signed-out-form">
+        <div class="splash-banner" style="padding:12px;">
+          <strong>Create Your Catalyst AI Account</strong>
+          <p style="font-size:12px;color:var(--muted);margin-top:3px;">
+            Unlock your personal Catalyst ID, Dark Mode on Free, monthly analytics, daily point limits, and EcoCash upgrades.
+          </p>
+        </div>
+        <label style="font-size:12px;">Username *</label>
+        <input type="text" id="reg-username" placeholder="e.g. ChemMaster_ZW" />
+        <label style="font-size:12px;">Email Address *</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" />
+        <label style="font-size:12px;">Catalyst ID Number *</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="reg-catalyst-id" placeholder="CAT-2026-XXXX" style="margin-bottom:8px;" />
+          <button type="button" class="btn btn-sec btn-sm" style="height:36px;margin-top:4px;" data-action="gen-id">Generate ID</button>
+        </div>
+        <label style="font-size:12px;">Phone Number *</label>
+        <input type="tel" id="reg-phone" placeholder="e.g. +263 77 ..." />
+        <label style="font-size:12px;">Profile Picture (Optional, lightweight)</label>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="avatar-circle" id="reg-avatar-preview">👤</div>
+          <div style="flex:1;display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sec btn-sm" data-action="pick-avatar" data-target="reg">Choose Photo</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="clear-avatar" data-target="reg">Remove</button>
+            <input type="file" id="reg-avatar-input" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+        <label style="font-size:12px;">Choose Payment Plan *</label>
+        <select id="reg-plan">
+          <option value="free">Free Plan ($0.00 — Light & Dark Mode, 500 pts/day spend cap)</option>
+          <option value="cheap">Cheap Version ($0.99 / 72h — Yellowish Green Theme, 1,500 pts/day)</option>
+          <option value="main">Main Offer ($2.99 / mo — Dark Reddish Theme, 3,000 pts/day)</option>
+          <option value="anchor">Higher Anchor ($4.99 / mo — Sandy Brown Beige Theme, Unlimited)</option>
+        </select>
+        <button type="button" class="btn" style="width:100%;" data-action="complete-signup">Complete Sign Up</button>
+      </div>
+
+      <div id="signed-in-profile" style="display:none;">
+        <div class="card-sub" style="display:flex;align-items:center;gap:12px;">
+          <div class="avatar-circle" id="prof-avatar-preview">👤</div>
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:13px;display:block;">Profile Picture</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="btn btn-sec btn-sm" data-action="pick-avatar" data-target="prof">Change Photo</button>
+              <button type="button" class="btn btn-sec btn-sm" data-action="clear-avatar" data-target="prof">Remove Photo</button>
+              <input type="file" id="prof-avatar-input" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+        </div>
+        <div class="card-sub">
+          <p style="font-size:13px;"><strong>Username:</strong> <span id="prof-username"></span></p>
+          <p style="font-size:13px;margin-top:4px;"><strong>Catalyst ID:</strong> <span class="tag" id="prof-id"></span></p>
+          <p style="font-size:13px;margin-top:4px;"><strong>Email:</strong> <span id="prof-email"></span></p>
+          <p style="font-size:13px;margin-top:4px;"><strong>Phone Number:</strong> <span id="prof-phone"></span></p>
+          <p style="font-size:13px;margin-top:4px;"><strong>Active Plan:</strong> <span id="prof-plan" style="font-weight:700;color:var(--accent);"></span></p>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sec btn-sm" data-action="switch-acct-tab" data-tab="plan">Change Payment Plan</button>
+          <button type="button" class="btn btn-sec btn-sm" style="color:var(--danger);" data-action="sign-out">Sign Out (Switch to No Account)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="acct-panel-points" style="display:none;">
+      <div class="card-sub">
+        <div style="font-size:14px;">Total Points: <strong style="color:var(--warn);font-size:18px;" id="wallet-pts">0 pts</strong></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+          Transferable: <strong id="wallet-trans">0 pts</strong> • Sign-Up Bonus: <strong id="wallet-locked">0 pts</strong>
+        </div>
+        <div style="font-size:12px;color:var(--accent-2);margin-top:4px;">
+          Daily Spend Used: <strong id="wallet-daily-spend">0 / 500 pts</strong>
+        </div>
+      </div>
+      <h4 style="font-size:12.5px;margin:8px 0 5px;">Buy Points ($1.50 = 150 Points)</h4>
+      <div class="card-sub">
+        <button type="button" class="btn btn-warn btn-sm" style="width:100%;" data-action="buy-points">Buy 150 Points — $1.50 (via EcoCash)</button>
+      </div>
+      <h4 style="font-size:12.5px;margin:8px 0 5px;">Unlock Premium Free for 7 Days</h4>
+      <div class="card-sub" style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="cheap" data-cost="300">Cheap Version (7 Days Free) — 300 pts</button>
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="main" data-cost="600">Main Offer (7 Days Free) — 600 pts</button>
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-trial" data-tier="anchor" data-cost="900">Higher Anchor (7 Days Free) — 900 pts</button>
+      </div>
+      <h4 style="font-size:12.5px;margin:8px 0 5px;">Other Point Perks</h4>
+      <div class="card-sub" style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-perk" data-perk="adfree24" data-cost="50">24-Hour Ad-Free Pass — 50 pts</button>
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-perk" data-perk="extra_att" data-cost="50">+1 Extra Attachment Today — 50 pts</button>
+        <button type="button" class="btn btn-sec btn-sm" data-action="redeem-perk" data-perk="weakspot" data-cost="60">Unlock Weak-Spot Tree — 60 pts</button>
+      </div>
+      <h4 style="font-size:12.5px;margin:8px 0 5px;">Send Points to a Catalyst AI Friend</h4>
+      <div class="card-sub">
+        <input type="text" id="transfer-user" placeholder="Friend's Username or Catalyst ID..." />
+        <input type="number" id="transfer-amt" placeholder="Points amount..." />
+        <button type="button" class="btn btn-sm" style="width:100%;" data-action="transfer-pts">Transfer Points</button>
+      </div>
+    </div>
+
+    <div id="acct-panel-plan" style="display:none;">
+      <div class="card-sub">
+        <p style="font-size:12.5px;">Current Plan: <strong id="plan-tab-current">No Account</strong></p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn btn-sec btn-sm" data-action="select-plan" data-tier="free" data-amount="0">Free ($0)</button>
+          <button type="button" class="btn btn-sm" data-action="select-plan" data-tier="cheap" data-amount="0.99">Cheap ($0.99)</button>
+          <button type="button" class="btn btn-sm" data-action="select-plan" data-tier="main" data-amount="2.99">Main ($2.99)</button>
+          <button type="button" class="btn btn-warn btn-sm" data-action="select-plan" data-tier="anchor" data-amount="4.99">Anchor ($4.99)</button>
+        </div>
+      </div>
+
+      <div id="checkout-box" class="card-sub" style="border-color:var(--accent);">
+        <h4 style="font-size:13px;color:var(--accent);margin-bottom:6px;">Payment Checkout: <span id="checkout-item-label">Main Offer ($2.99)</span></h4>
+        <label style="font-size:12px;">Select Payment Method</label>
+        <select id="payment-method-select">
+          <option value="ecocash">📱 EcoCash (Active — Send to +263 77 3410 290)</option>
+          <option value="card">💳 Debit or Credit Card (Coming Soon — Still Being Planned)</option>
+        </select>
+        <div id="ecocash-instructions">
+          <div style="background:var(--panel);border:1px solid var(--border);padding:10px;border-radius:8px;font-size:12.5px;margin:6px 0;">
+            <p><strong>1. Dial *151#</strong> or open your <strong>EcoCash App</strong>.</p>
+            <p style="margin-top:4px;"><strong>2. Send Money</strong> of <strong id="checkout-amount-txt">$2.99</strong> to:</p>
+            <p style="font-size:15px;font-weight:800;color:var(--accent);margin:4px 0;">+263 77 3410 290</p>
+            <p style="font-size:11.5px;color:var(--muted);">3. Enter your EcoCash Approval / Reference Code below to activate immediately.</p>
+          </div>
+          <input type="text" id="ecocash-ref-input" placeholder="Enter EcoCash Transaction Reference (e.g. PP261128.XXXX)..." />
+          <button type="button" class="btn" style="width:100%;" data-action="confirm-ecocash">Confirm EcoCash Payment</button>
+        </div>
+        <div id="card-coming-soon" style="display:none;padding:10px;background:var(--panel);border:1px dashed var(--border);border-radius:8px;font-size:12.5px;color:var(--muted);">
+          💳 <strong>Debit / Credit Card Payments:</strong> Still being planned for full launch. Please use <strong>EcoCash (+263 77 3410 290)</strong> for immediate activation.
+        </div>
+      </div>
+    </div>
+
+    <div id="acct-panel-friends" style="display:none;">
+      <div class="card-sub">
+        <strong style="font-size:12.5px;">Add a Catalyst AI Friend</strong>
+        <div class="grid-2" style="margin-top:6px;">
+          <input type="text" id="friend-name-input" placeholder="Friend's Username..." style="margin:0;" />
+          <input type="text" id="friend-id-input" placeholder="Catalyst ID (e.g. CAT-2026-4812)" style="margin:0;" />
+        </div>
+        <button type="button" class="btn btn-sm" style="width:100%;margin-top:8px;" data-action="add-friend">+ Add Friend</button>
+      </div>
+      <div id="friends-list-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPENER 24-HOUR STREAK MODAL -->
+<div id="opener-drawer" class="drawer">
+  <div class="drawer-card">
+    <div class="splash-banner">
+      <div style="font-size:11.5px;color:var(--accent-2);font-weight:700;letter-spacing:1px;">WELCOME BACK TO</div>
+      <h2 style="font-size:22px;margin:4px 0;">Catalyst AI <span style="font-size:13px;color:var(--accent);">by ChangeAI</span></h2>
+      <p style="font-size:12px;color:var(--muted);">24-Hour Concept Streak Challenge: +2 → +4 → +6 → +8 → +10 pts!</p>
+    </div>
+    <div class="step-ladder">
+      <div class="ladder-node" id="lad-0">+2 pt</div>
+      <div class="ladder-node" id="lad-1">+4 pt</div>
+      <div class="ladder-node" id="lad-2">+6 pt</div>
+      <div class="ladder-node" id="lad-3">+8 pt</div>
+      <div class="ladder-node" id="lad-4">+10 pt</div>
+    </div>
+    <div class="card-sub">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+        <span>Question <strong id="streak-lvl">1</strong> of 5 • Worth <strong style="color:var(--accent);" id="streak-step-val">+2 pts</strong></span>
+        <span style="color:var(--warn);">Unbanked Pot: <strong id="streak-pot">0 pts</strong></span>
+      </div>
+      <p id="streak-q" style="font-weight:700;font-size:14px;margin-bottom:10px;"></p>
+      <div id="streak-opts"></div>
+      <p id="streak-feedback" style="font-size:12.5px;margin-top:8px;"></p>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;">
+      <button type="button" class="btn btn-sec" data-action="skip-streak">Skip</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="bank-btn" class="btn btn-warn" style="display:none;" data-action="bank-streak">Bank & Exit</button>
+        <button type="button" id="next-streak-btn" class="btn" style="display:none;" data-action="next-streak">Risk Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ========================================================= */
+  /* 1. SAFE STORAGE & SELF-HEALING STARTUP GUARD              */
+  /* ========================================================= */
+  const STATE_KEY = 'catalyst_ai_fault_tolerant_v2';
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const STREAK_REWARDS = [2, 4, 6, 8, 10];
+  const ECOCASH_NUMBER = '+263 77 3410 290';
+
+  const ACCESS_CODES = {
+    'CHANGEAI-TEST': { tier: 'anchor', bonusPts: 900, label: 'Higher Anchor ($4.99)' },
+    'CATALYST-MAIN': { tier: 'main', bonusPts: 600, label: 'Main Offer ($2.99)' },
+    'CATALYST-72H':  { tier: 'cheap', bonusPts: 300, label: 'Cheap Version ($0.99)' }
+  };
+
+  let memoryStorageFallback = {};
+
+  function safeGetItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return memoryStorageFallback[key] || null;
+    }
+  }
+
+  function safeSetItem(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      memoryStorageFallback[key] = val;
+    }
+  }
+
+  function todayKey() {
+    try { return new Date().toISOString().slice(0, 10); } catch (e) { return '2026-11-29'; }
+  }
+
+  function monthKey() {
+    try { return new Date().toISOString().slice(0, 7); } catch (e) { return '2026-11'; }
+  }
+
+  function currentWeekIndex() {
+    try {
+      const day = new Date().getDate();
+      return Math.min(3, Math.floor((day - 1) / 7));
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function defaultState() {
+    return {
+      account: null,
+      profileAvatar: null,
+      tier: 'no_account',
+      freeThemeMode: 'light',
+      lockedPts: 0,
+      earnedPts: 0,
+      dailySpendDate: todayKey(),
+      dailySpentPts: 0,
+      attUsedToday: 0,
+      extraAttBonus: 0,
+      adFreeUntil: 0,
+      weakSpotUnlocked: false,
+      examSimActive: false,
+      examSimTopics: [],
+      lastOpenerTime: 0,
+      groupMembers: ['You (Host)'],
+      friends: [
+        { name: 'Tadiwa_Chem', id: 'CAT-2026-1042' },
+        { name: 'Ruvimbo_Lab', id: 'CAT-2026-2891' }
+      ],
+      trackingMonth: monthKey(),
+      lastProdUpdated: Date.now(),
+      monthlyQuizHistory: [],
+      monthlyPointGains: [0, 0, 0, 0],
+      monthlyPointSpending: [0, 0, 0, 0],
+      flashcards: [
+        {
+          id: 1,
+          topic: 'Stoichiometry',
+          front: 'What is the volume of 1 mole of any gas at RTP?',
+          trap: 'Using 22.4 dm³ (STP) instead of 24.0 dm³ (RTP).',
+          context: 'At Room Temperature & Pressure (25°C, 1 atm), 1 mole of gas occupies 24 dm³.',
+          status: 'tricky'
+        }
+      ],
+      messages: [
+        {
+          sender: 'ai',
+          name: 'Catalyst AI (by ChangeAI)',
+          text: 'Welcome to **Catalyst AI**! Ask any chemistry topic or formula calculation (for example: *"Calculate Mr of CaCO3"*, *"How many moles in 11g CO2?"*, or *"Explain electrolysis"*). Sign up in **Account** at the top right to unlock monthly tracking, custom themes, and points.'
+        }
+      ]
+    };
+  }
+
+  function loadSafeState() {
+    const base = defaultState();
+    let recovered = false;
+    try {
+      const raw = safeGetItem(STATE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        recovered = true;
+        return base;
+      }
+      const merged = Object.assign({}, base, parsed);
+      if (!Array.isArray(merged.messages) || merged.messages.length === 0) merged.messages = base.messages;
+      if (!Array.isArray(merged.flashcards)) merged.flashcards = base.flashcards;
+      if (!Array.isArray(merged.groupMembers) || merged.groupMembers.length === 0) merged.groupMembers = ['You (Host)'];
+      if (!Array.isArray(merged.friends)) merged.friends = base.friends;
+      if (!Array.isArray(merged.monthlyQuizHistory)) merged.monthlyQuizHistory = [];
+      if (!Array.isArray(merged.monthlyPointGains) || merged.monthlyPointGains.length !== 4) merged.monthlyPointGains = [0, 0, 0, 0];
+      if (!Array.isArray(merged.monthlyPointSpending) || merged.monthlyPointSpending.length !== 4) merged.monthlyPointSpending = [0, 0, 0, 0];
+      return merged;
+    } catch (err) {
+      recovered = true;
+      safeSetItem(STATE_KEY, JSON.stringify(base));
+      setTimeout(() => {
+        const rb = document.getElementById('recovery-banner');
+        if (rb) rb.style.display = 'flex';
+      }, 100);
+      return base;
+    }
+  }
+
+  let state = loadSafeState();
+
+  function saveState() {
+    try {
+      if (state.dailySpendDate !== todayKey()) {
+        state.dailySpendDate = todayKey();
+        state.dailySpentPts = 0;
+        state.attUsedToday = 0;
+      }
+      if (state.trackingMonth !== monthKey()) {
+        state.trackingMonth = monthKey();
+        state.monthlyQuizHistory = [];
+        state.monthlyPointGains = [0, 0, 0, 0];
+        state.monthlyPointSpending = [0, 0, 0, 0];
+      }
+      safeSetItem(STATE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    try {
+      updateUI();
+    } catch (uiErr) {
+      console.warn('UI sync guard caught error:', uiErr);
+    }
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function setText(id, val) {
+    const el = $(id);
+    if (el) el.textContent = val;
+  }
+
+  /* ========================================================= */
+  /* 2. AUTOMATIC HOST FOOTER BANNER DETECTOR (TIINY.HOST ETC)  */
+  /* ========================================================= */
+  function detectHostBannerOffset() {
+    try {
+      let maxOffset = 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const bodyKids = Array.from(document.body.children || []);
+      for (const el of bodyKids) {
+        if (!el || el.id === 'app' || el.classList.contains('fullscreen-tool') || el.classList.contains('drawer') || el.id === 'promo-ad-overlay') continue;
+        const st = window.getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (st.position === 'fixed' || st.position === 'sticky') {
+          const rect = el.getBoundingClientRect();
+          if (rect.height > 0 && rect.height < 160 && rect.bottom >= vh - 8 && rect.top > vh * 0.5) {
+            maxOffset = Math.max(maxOffset, Math.ceil(vh - rect.top));
+          }
+        }
+      }
+      document.documentElement.style.setProperty('--host-bottom-offset', maxOffset + 'px');
+    } catch (e) {}
+  }
+
+  /* ========================================================= */
+  /* 3. TIER CONFIGURATION, THEMES & POINTS                    */
+  /* ========================================================= */
+  function getTierConfig() {
+    const effectiveTier = state.account ? state.tier : 'no_account';
+    const configs = {
+      no_account: { name: 'No Account', dailySpendCap: 0, attLimit: 1, groupMax: 1, hasAds: true },
+      free:       { name: 'Free Plan', dailySpendCap: 500, attLimit: 2 + (state.extraAttBonus || 0), groupMax: 1, hasAds: true },
+      cheap:      { name: 'Cheap ($0.99)', dailySpendCap: 1500, attLimit: 10 + (state.extraAttBonus || 0), groupMax: 4, hasAds: false },
+      main:       { name: 'Main ($2.99)', dailySpendCap: 3000, attLimit: 30 + (state.extraAttBonus || 0), groupMax: 6, hasAds: false },
+      anchor:     { name: 'Higher Anchor ($4.99)', dailySpendCap: Infinity, attLimit: 9999, groupMax: 999, hasAds: false }
+    };
+    return { key: effectiveTier, ...(configs[effectiveTier] || configs.no_account) };
+  }
+
+  function applyTierTheme() {
+    const cfg = getTierConfig();
+    document.body.className = '';
+    const themeBtn = $('theme-toggle-btn');
+    if (themeBtn) themeBtn.style.display = 'none';
+    let metaColor = '#f1f5f9';
+
+    if (cfg.key === 'free') {
+      if (themeBtn) themeBtn.style.display = 'inline-flex';
+      if (state.freeThemeMode === 'dark') {
+        document.body.classList.add('theme-free-dark');
+        if (themeBtn) themeBtn.textContent = '☀️';
+        metaColor = '#090d16';
+      } else {
+        if (themeBtn) themeBtn.textContent = '🌙';
+      }
+    } else if (cfg.key === 'cheap') {
+      document.body.classList.add('theme-cheap');
+      metaColor = '#f4fce3';
+    } else if (cfg.key === 'main') {
+      document.body.classList.add('theme-main');
+      metaColor = '#18080b';
+    } else if (cfg.key === 'anchor') {
+      document.body.classList.add('theme-anchor');
+      metaColor = '#f3ead8';
+    }
+    const meta = $('meta-theme');
+    if (meta) meta.setAttribute('content', metaColor);
+  }
+
+  function totalPts() {
+    if (!state.account) return 0;
+    return (state.lockedPts || 0) + (state.earnedPts || 0);
+  }
+
+  function addEarnedPoints(pts) {
+    if (!state.account || !pts || pts <= 0) return;
+    state.earnedPts = (state.earnedPts || 0) + pts;
+    const wk = currentWeekIndex();
+    state.monthlyPointGains[wk] = (state.monthlyPointGains[wk] || 0) + pts;
+    state.lastProdUpdated = Date.now();
+  }
+
+  function spendPoints(cost) {
+    const cfg = getTierConfig();
+    if (!state.account) {
+      alert('Please sign up in Account Manager first to use points.');
+      openAccountManager('details');
+      return false;
+    }
+    if (state.dailySpendDate !== todayKey()) {
+      state.dailySpendDate = todayKey();
+      state.dailySpentPts = 0;
+    }
+    if (state.dailySpentPts + cost > cfg.dailySpendCap) {
+      alert(`Daily spending limit reached! Your ${cfg.name} allows up to ${cfg.dailySpendCap} points/day (Used today: ${state.dailySpentPts} pts).`);
+      return false;
+    }
+    if (totalPts() < cost) {
+      alert(`Not enough points! You need ${cost} pts (Current balance: ${totalPts()} pts).`);
+      return false;
+    }
+    if (state.lockedPts >= cost) {
+      state.lockedPts -= cost;
+    } else {
+      const rem = cost - state.lockedPts;
+      state.lockedPts = 0;
+      state.earnedPts -= rem;
+    }
+    state.dailySpentPts += cost;
+    const wk = currentWeekIndex();
+    state.monthlyPointSpending[wk] = (state.monthlyPointSpending[wk] || 0) + cost;
+    state.lastProdUpdated = Date.now();
+    saveState();
+    return true;
+  }
+
+  /* ========================================================= */
+  /* 4. NAVIGATION, MODALS & PROMO ADS                         */
+  /* ========================================================= */
+  function closeAllDrawers() {
+    document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  }
+
+  function closeFullScreenTools() {
+    document.querySelectorAll('.fullscreen-tool').forEach(el => el.classList.remove('open'));
+  }
+
+  function maybeShowPromoAd() {
+    const cfg = getTierConfig();
+    if ((cfg.key === 'no_account' || cfg.key === 'free') && Date.now() > (state.adFreeUntil || 0)) {
+      const overlay = $('promo-ad-overlay');
+      if (overlay) overlay.classList.add('open');
+    }
+  }
+
+  function closePromoAd() {
+    const overlay = $('promo-ad-overlay');
+    if (overlay) overlay.classList.remove('open');
+  }
+
+  function switchPage(pageId, dockIdx) {
+    closeAllDrawers();
+    closeFullScreenTools();
+    if (pageId === 'quiz-page' || pageId === 'tools-page') {
+      maybeShowPromoAd();
+    }
+    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+    const target = $(pageId);
+    if (target) target.classList.add('active');
+
+    const docks = document.querySelectorAll('.dock-btn');
+    docks.forEach(b => b.classList.remove('active'));
+    if (typeof dockIdx === 'number' && docks[dockIdx]) {
+      docks[dockIdx].classList.add('active');
+    }
+
+    if (pageId === 'prod-page') {
+      renderProductivityPage();
+    }
+  }
+
+  /* ========================================================= */
+  /* 5. PROMPT-RESPONSIVE CHEMISTRY TUTOR & FORMULA SOLVER     */
+  /* ========================================================= */
+  const ATOMIC_MASSES = {
+    H: 1, He: 4, Li: 7, Be: 9, B: 11, C: 12, N: 14, O: 16, F: 19, Ne: 20,
+    Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5, Ar: 40, K: 39, Ca: 40,
+    Fe: 56, Cu: 64, Zn: 65, Br: 80, Ag: 108, I: 127, Ba: 137, Pb: 207
+  };
+
+  function computeMolarMassFromFormula(formula) {
+    try {
+      const cleaned = formula.replace(/\s+/g, '');
+      const expanded = cleaned.replace(/\(([A-Za-z0-9]+)\)(\d+)/g, (_, inner, mult) => {
+        const m = parseInt(mult, 10) || 1;
+        return inner.replace(/([A-Z][a-z]?)(\d*)/g, (__, el, c) => el + ((parseInt(c, 10) || 1) * m));
+      });
+      const tokenRegex = /([A-Z][a-z]?)(\d*)/g;
+      let match, total = 0, parts = [];
+      let matchedLen = 0;
+      while ((match = tokenRegex.exec(expanded)) !== null) {
+        if (!match[0]) break;
+        matchedLen += match[0].length;
+        const el = match[1];
+        const count = parseInt(match[2], 10) || 1;
+        if (!(el in ATOMIC_MASSES)) return null;
+        const ar = ATOMIC_MASSES[el];
+        total += ar * count;
+        parts.push(`${count > 1 ? count + '×' : ''}${el}(${ar})`);
+      }
+      if (matchedLen !== expanded.length || parts.length === 0) return null;
+      return { mr: Number(total.toFixed(2)), breakdown: parts.join(' + ') };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let currentMode = 'standard';
+
+  function generateSmartChemReply(rawQuery, mode) {
+    const tier = getTierConfig().key;
+    const q = rawQuery.trim();
+    const low = q.toLowerCase();
+
+    let title = q;
+    let brief = '';
+    let calc = '';
+    let bullets = '';
+    let paragraphs = '';
+    let advanced = '';
+
+    // 1. Live Molar Mass / Formula Parser (e.g. "Mr of H2SO4" or "molar mass CaCO3")
+    const mrMatch = q.match(/\b(?:mr|molar mass|relative molecular mass|formula mass)\s*(?:of|for|=|:)?\s*([A-Za-z0-9()]+)/i);
+    if (mrMatch) {
+      const parsed = computeMolarMassFromFormula(mrMatch[1]);
+      if (parsed) {
+        title = `Molar Mass (Mr) of ${mrMatch[1]}`;
+        brief = `The relative formula/molar mass (**Mr**) of **${mrMatch[1]}** is **${parsed.mr} g/mol**.`;
+        calc = `• **Formula breakdown:** ${parsed.breakdown} = **${parsed.mr} g/mol**\n• **Moles link:** n = mass (g) ÷ ${parsed.mr}`;
+        bullets = `• Sum the relative atomic masses (Ar) of every atom in ${mrMatch[1]}.\n• Multiply atoms inside brackets by the subscript outside.\n• Units of molar mass are **g/mol**.`;
+        paragraphs = `To calculate the molar mass (**Mr**) of **${mrMatch[1]}**, add the relative atomic masses (Ar) of all constituent atoms shown in the chemical formula: ${parsed.breakdown} = **${parsed.mr} g/mol**.\n\nOnce you know Mr = ${parsed.mr} g/mol, you can convert any sample mass in grams into moles using **n = m ÷ ${parsed.mr}**, or find the mass of a known number of moles using **m = n × ${parsed.mr}**.`;
+        advanced = `**Quantitative Extension:**\n• 1 mole of ${mrMatch[1]} has a mass of ${parsed.mr} g and contains 6.02 × 10²³ formula units.\n• Percentage composition of any element = (Total Ar of element ÷ ${parsed.mr}) × 100%.`;
+      }
+    }
+
+    // 2. Live Moles from Mass Calculation (e.g. "moles in 11g of CO2")
+    const massToMol = q.match(/(\d+(?:\.\d+)?)\s*g\b.*?\b([A-Z][A-Za-z0-9()]*)/);
+    if (!brief && massToMol) {
+      const grams = parseFloat(massToMol[1]);
+      const parsed = computeMolarMassFromFormula(massToMol[2]);
+      if (!isNaN(grams) && parsed) {
+        const moles = grams / parsed.mr;
+        title = `Moles in ${grams} g of ${massToMol[2]}`;
+        brief = `**${grams} g** of **${massToMol[2]}** (Mr = ${parsed.mr}) equals **${moles.toFixed(4)} mol**.`;
+        calc = `• **Step 1 (Mr):** ${parsed.breakdown} = ${parsed.mr} g/mol\n• **Step 2 (Moles):** n = m ÷ Mr = ${grams} ÷ ${parsed.mr} = **${moles.toFixed(4)} mol**`;
+        bullets = `• Always find Mr of ${massToMol[2]} (${parsed.mr} g/mol) first.\n• Divide mass in grams by Mr: n = ${grams} ÷ ${parsed.mr} = ${moles.toFixed(4)} mol.`;
+        paragraphs = `Using the fundamental mole equation **n = m ÷ Mr**, we first determine the molar mass of ${massToMol[2]} (${parsed.breakdown} = ${parsed.mr} g/mol). Dividing the given mass (${grams} g) by ${parsed.mr} g/mol gives **${moles.toFixed(4)} mol**.`;
+        advanced = `**Next-Step Conversions:**\n• Number of particles = ${moles.toFixed(4)} × 6.02 × 10²³ = ${(moles * 6.02).toFixed(3)} × 10²³.\n• If ${massToMol[2]} is a gas at RTP, volume = ${moles.toFixed(4)} × 24 = ${(moles * 24).toFixed(3)} dm³.`;
+      }
+    }
+
+    // 3. Specific Chemistry Knowledge Branches
+    if (!brief && (low.includes('avogadro') || low.includes('6.02'))) {
+      title = "Avogadro's Constant & The Mole";
+      brief = `**Avogadro's constant (L = 6.02 × 10²³ mol⁻¹)** is the number of elementary particles (atoms, ions, or molecules) in **1 mole** of any substance.`;
+      calc = `• **Particles:** N = n × 6.02 × 10²³\n• **Moles from particles:** n = N ÷ (6.02 × 10²³)`;
+      bullets = `• 1 mole of any substance contains 6.02 × 10²³ formula units.\n• For ionic compounds like Al₂(SO₄)₃ (5 ions per unit), multiply formula units by the number of ions per unit.`;
+      paragraphs = `The mole is the SI unit for amount of substance, defined using **Avogadro's constant (6.02 × 10²³ mol⁻¹)**. Just as a dozen means 12 items, a mole means 6.02 × 10²³ particles.\n\nIn exam questions, pay attention to whether the question asks for **molecules** (e.g. O₂ molecules) or **atoms/ions** (e.g. O atoms, which is 2 × molecules in O₂).`;
+      advanced = `**Exam Pitfall:** 0.5 mol of MgCl₂ contains 0.5 × 6.02 × 10²³ formula units, but **3 × 0.5 × 6.02 × 10²³ = 9.03 × 10²³ total ions** (1 Mg²⁺ + 2 Cl⁻).`;
+    } else if (!brief && (low.includes('stoichiometry') || low.includes('mole') || low.includes('limiting') || low.includes('yield') || low.includes('empirical'))) {
+      title = 'Stoichiometry, Moles & Limiting Reagents';
+      brief = `**Stoichiometry** uses balanced chemical equations and mole ratios to calculate reacting masses, gas volumes (24 dm³/mol at RTP), and yields.`;
+      calc = `• **Moles:** n = m ÷ Mr\n• **Gas volume (RTP):** V = n × 24 dm³\n• **% Yield:** (Actual yield ÷ Theoretical yield) × 100%`;
+      bullets = `• Balance the chemical equation first to obtain the exact mole ratio.\n• Convert masses using Mr and solution volumes from cm³ to dm³ (÷ 1,000).\n• Identify the limiting reagent before calculating theoretical product yield.`;
+      paragraphs = `Stoichiometry links measurable laboratory quantities through the **mole**. Every calculation follows three core steps: convert given data into moles, apply the balanced equation's stoichiometric mole ratio, and convert moles into the target unit (g, dm³, or mol/dm³).`;
+      advanced = `**Limiting Reagent Rule:** Divide each reactant's moles by its stoichiometric coefficient in the balanced equation—the smaller value identifies the limiting reagent.`;
+    } else if (!brief && (low.includes('concentration') || low.includes('molarity') || low.includes('dilution') || low.includes('titration'))) {
+      title = 'Solution Concentration & Titration Calculations';
+      brief = `**Concentration** measures solute amount per unit volume of solution, expressed in **mol/dm³** or **g/dm³** (1 dm³ = 1,000 cm³).`;
+      calc = `• **Molar concentration:** c = n ÷ V (V in dm³)\n• **Mass concentration:** g/dm³ = (mol/dm³) × Mr\n• **Dilution:** c₁V₁ = c₂V₂`;
+      bullets = `• Always divide cm³ by 1,000 to get dm³ before applying c = n ÷ V.\n• In titrations, calculate moles of standard solution (n = c × V), apply the equation ratio, then solve for unknown concentration.`;
+      paragraphs = `Volumetric analysis relies on **c = n ÷ V**, where volume must be in cubic decimeters (dm³). A frequent exam mistake is forgetting to divide cm³ by 1,000, which makes the calculated concentration 1,000 times too small.`;
+      advanced = `**Titration Pitfall:** Check acid basicity—H₂SO₄ is dibasic (1 mol H₂SO₄ neutralizes 2 mol NaOH), whereas HCl is monobasic (1:1).`;
+    } else if (!brief && (low.includes('electrolysis') || low.includes('anode') || low.includes('cathode') || low.includes('electrolyte'))) {
+      title = 'Electrolysis & Electrode Half-Equations';
+      brief = `**Electrolysis** decomposes molten or aqueous electrolytes using direct current: **oxidation** occurs at the positive **anode**, and **reduction** occurs at the negative **cathode**.`;
+      calc = `• **Cathode (-):** Cations gain electrons (e.g. Cu²⁺ + 2e⁻ → Cu)\n• **Anode (+):** Anions lose electrons (e.g. 2Cl⁻ → Cl₂ + 2e⁻)`;
+      bullets = `• **PANIC:** Positive Anode, Negative Is Cathode; **OIL RIG:** Oxidation Is Loss, Reduction Is Gain.\n• In aqueous solutions, less reactive cations (H⁺, Cu²⁺, Ag⁺) discharge at the cathode ahead of reactive metals (Na⁺, K⁺, Ca²⁺).`;
+      paragraphs = `During electrolysis, mobile ions carry charge through the electrolyte while electrons travel through the external circuit from anode to cathode. In aqueous solutions, H⁺ and OH⁻ from water compete with dissolved ions for discharge.`;
+      advanced = `**Concentrated vs. Dilute Halides:** Concentrated NaCl(aq) yields Cl₂ at an inert anode, whereas very dilute NaCl(aq) discharges OH⁻ to yield O₂ (4OH⁻ → 2H₂O + O₂ + 4e⁻).`;
+    } else if (!brief && (low.includes('acid') || low.includes('base') || low.includes('alkali') || low.includes('ph') || low.includes('salt'))) {
+      title = 'Acids, Bases, Alkalis & Salt Preparation';
+      brief = `**Acids** are proton (H⁺) donors (pH < 7), **bases** are proton acceptors, soluble bases (**alkalis**) form OH⁻ ions in water (pH > 7), and neutralization forms water (**H⁺ + OH⁻ → H₂O**).`;
+      calc = `• **Neutralization:** H⁺(aq) + OH⁻(aq) → H₂O(l)\n• **Acid + Carbonate:** Salt + H₂O + CO₂\n• **Acid + Metal:** Salt + H₂`;
+      bullets = `• Strong acids (HCl, HNO₃, H₂SO₄) fully ionize in water; weak acids (ethanoic acid) partially ionize.\n• Prepare insoluble salts by ionic precipitation; prepare Na⁺/K⁺/NH₄⁺ soluble salts by titration.`;
+      paragraphs = `Acid strength depends on degree of ionization in aqueous solution, whereas concentration depends on moles per dm³. Understanding solubility rules determines whether a salt is made by excess insoluble base/carbonate, titration, or precipitation.`;
+      advanced = `**Salt Prep Trap:** Never react insoluble PbO or PbCO₃ with H₂SO₄ to make PbSO₄—an insoluble PbSO₄ layer coats the solid and stops the reaction.`;
+    } else if (!brief && (low.includes('bond') || low.includes('ionic') || low.includes('covalent') || low.includes('metallic') || low.includes('graphite') || low.includes('diamond'))) {
+      title = 'Chemical Bonding & Giant vs. Simple Structures';
+      brief = `**Ionic bonds** transfer electrons between metals and non-metals; **covalent bonds** share electron pairs between non-metals; **metallic bonds** attract metal cations to delocalized electrons.`;
+      calc = `• **Ionic formula:** Balance total positive and negative charges (e.g. Al³⁺ + SO₄²⁻ → Al₂(SO₄)₃)`;
+      bullets = `• Ionic solids do not conduct electricity (ions are fixed), but conduct when molten or dissolved.\n• Simple covalent molecules have low melting points due to weak intermolecular forces, not weak covalent bonds.`;
+      paragraphs = `Physical properties reflect structure and bonding. Giant ionic lattices, giant covalent networks (diamond, SiO₂), and metallic lattices have high melting points, whereas simple molecular substances melt at low temperatures because only weak intermolecular forces are overcome.`;
+      advanced = `**Allotrope Contrast:** Diamond (4 bonds/C) is hard and non-conducting; graphite (3 bonds/C) has delocalized electrons between layers and conducts electricity.`;
+    } else if (!brief && (low.includes('rate') || low.includes('catalyst') || low.includes('equilibrium') || low.includes('enthalpy') || low.includes('exothermic') || low.includes('endothermic'))) {
+      title = 'Reaction Rates, Energetics & Equilibrium';
+      brief = `Rates increase with higher **collision frequency** and **energy ≥ Ea**; **exothermic** reactions release heat (ΔH < 0) while **endothermic** reactions absorb heat (ΔH > 0).`;
+      calc = `• **Rate:** Change in mass or gas volume ÷ Time\n• **ΔH:** Energy to break bonds (+) − Energy released forming bonds (−)`;
+      bullets = `• Temperature increases both collision frequency and the proportion of particles exceeding activation energy (Ea).\n• Catalysts lower Ea via an alternative pathway without changing ΔH or equilibrium yield.`;
+      paragraphs = `Collision theory explains why higher temperature, concentration, gas pressure, and solid surface area accelerate reactions. In reversible reactions in a closed system, dynamic equilibrium occurs when forward and reverse rates become equal.`;
+      advanced = `**Le Chatelier Shift:** Increasing pressure shifts equilibrium toward the side with fewer moles of gas; increasing temperature shifts equilibrium in the endothermic direction.`;
+    } else if (!brief && (low.includes('organic') || low.includes('alkane') || low.includes('alkene') || low.includes('alcohol') || low.includes('ester') || low.includes('polymer'))) {
+      title = 'Organic Chemistry: Alkanes, Alkenes, Alcohols & Esters';
+      brief = `**Alkanes** (CₙH₂ₙ₊₂) are saturated hydrocarbons; **alkenes** (CₙH₂ₙ) contain a **C=C** double bond and decolorize orange-brown bromine water via addition.`;
+      calc = `• **Esterification:** Carboxylic Acid + Alcohol ⇌ Ester + Water (conc. H₂SO₄ catalyst)`;
+      bullets = `• Bromine water test distinguishes unsaturated alkenes (turns colorless) from saturated alkanes (stays orange-brown).\n• Complete combustion gives CO₂ + H₂O; incomplete combustion gives toxic CO or soot.`;
+      paragraphs = `Organic homologous series share a general formula and functional group, showing a gradual trend in boiling points as chain length increases. Alkenes undergo addition reactions (with Br₂, H₂, steam, and addition polymerization), whereas alcohols oxidize to carboxylic acids.`;
+      advanced = `**Ester Naming Rule:** The alkyl group comes from the alcohol and the -oate comes from the carboxylic acid (e.g. propanol + ethanoic acid → propyl ethanoate).`;
+    } else if (!brief) {
+      title = q;
+      brief = `Regarding **${q}**: identify the core chemical species, write balanced equations with state symbols, and connect particle behavior to observable measurements.`;
+      calc = `• **Key Formulas:** n = m ÷ Mr  |  c = n ÷ V (dm³)  |  V(gas, RTP) = n × 24 dm³`;
+      bullets = `• State balanced equations with (s), (l), (g), (aq).\n• Check unit conversions (cm³ → dm³ by dividing by 1,000) and significant figures.\n• Tip: Try asking *"Mr of H2SO4"*, *"moles in 22g CO2"*, *"test for sulfate ions"*, or *"electrolysis of brine"*.`;
+      paragraphs = `To master **${q}**, break the question down into: (1) the relevant chemical principle or balanced equation, (2) any unit conversions or mole ratios required, and (3) the specific exam observation or definition expected by the marking scheme.`;
+      advanced = `**Exam Strategy:** Underline whether the question asks for a *name*, *formula*, *observation* (what you see/smell), or *calculation with units*.`;
+    }
+
+    let modeSuffix = '';
+    if (mode === 'simple') modeSuffix = `\n\n💡 **Simple Analogy:** Think of chemical equations like exact recipes—reactants combine in fixed whole-number mole ratios.`;
+    if (mode === 'steps') modeSuffix = `\n\n📐 **4-Step Working Template:** 1) List given values → 2) Convert to moles/dm³ → 3) Apply equation ratio → 4) State final answer with units.`;
+    if (mode === 'marking') modeSuffix = `\n\n✅ **Marking Scheme Points:** Balanced equation, correct units (mol/dm³, dm³, g), named ions/gases, and unrounded intermediate steps.`;
+    if (mode === 'balancer') modeSuffix = `\n\n⚖️ **Check My Steps:** Paste your equation or calculation lines and I will verify atom/charge balance and arithmetic.`;
+
+    if (tier === 'no_account') {
+      return `📋 **Brief Overview — ${title} (No Account):**\n${brief}${modeSuffix}\n\n*(Sign up in Account Manager to unlock step-by-step calculations, monthly analytics, and deeper study notes.)*`;
+    }
+    if (tier === 'free') {
+      return `📘 **Free Plan — ${title}:**\n${brief}\n\n**Step-by-Step Calculations:**\n${calc}${modeSuffix}`;
+    }
+    if (tier === 'cheap') {
+      return `📗 **Cheap Version — ${title}:**\n**Exam Bullet Points:**\n${bullets}\n\n**Step-by-Step Calculations & Explanations:**\n${calc}${modeSuffix}`;
+    }
+    if (tier === 'main') {
+      return `📕 **Main Offer — ${title}:**\n${paragraphs}\n\n**Refined Exam Bullet Points:**\n${bullets}\n\n**Worked Logic:**\n${calc}${modeSuffix}`;
+    }
+    return `📙 **Higher Anchor — ${title}:**\n${paragraphs}\n\n**Worked Quantitative Logic:**\n${calc}\n\n${advanced}${modeSuffix}`;
+  }
+
+  function sendMessage() {
+    if (state.examSimActive) {
+      alert('AI Chat is locked during an active Higher Anchor Exam Simulation.');
+      return;
+    }
+    const inp = $('chat-input');
+    if (!inp) return;
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+
+    const senderLabel = state.account ? state.account.username : 'Guest';
+    state.messages.push({ sender: 'user', name: senderLabel, text });
+
+    const inGroup = state.groupMembers.length > 1;
+    if (inGroup && !text.toLowerCase().includes('@ai')) {
+      saveState();
+      return;
+    }
+
+    const cleanQ = text.replace(/@ai/ig, '').trim() || 'chemistry concepts';
+    const reply = generateSmartChemReply(cleanQ, currentMode);
+    state.messages.push({ sender: 'ai', name: 'Catalyst AI', text: reply });
+    saveState();
+  }
+
+  /* ========================================================= */
+  /* 6. MONTHLY PRODUCTIVITY GRAPHS, ANALYSIS & AI INTERP      */
+  /* ========================================================= */
+  function renderBarChartSVG(data, colorVar, suffix) {
+    if (!data || data.length === 0) {
+      return `<div style="text-align:center;padding:24px 10px;font-size:12px;color:var(--muted);">No recorded data yet for this month. Complete a quiz or earn points to populate this chart.</div>`;
+    }
+    const rawMax = Math.max(...data.map(d => d.val), 0);
+    const maxVal = suffix === '%' ? 100 : Math.max(10, Math.ceil(rawMax * 1.15));
+    const w = 520, h = 155, padL = 32, padB = 26, padT = 18;
+    const chartW = w - padL - 12;
+    const chartH = h - padB - padT;
+    const barW = Math.min(44, (chartW / data.length) * 0.56);
+    const step = chartW / data.length;
+
+    let bars = '';
+    data.forEach((d, i) => {
+      const ratio = maxVal > 0 ? Math.min(1, d.val / maxVal) : 0;
+      const barH = d.val > 0 ? Math.max(6, ratio * chartH) : 2;
+      const x = padL + i * step + (step - barW) / 2;
+      const y = padT + chartH - barH;
+      bars += `
+        <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${colorVar}" opacity="${d.val > 0 ? '1' : '0.25'}" />
+        <text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${d.val}${suffix}</text>
+        <text x="${x + barW / 2}" y="${h - 8}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.78">${d.label}</text>
+      `;
+    });
+
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;color:var(--text);">
+      <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity="0.25" />
+      ${bars}
+    </svg>`;
+  }
+
+  function renderProductivityPage() {
+    const locked = $('prod-locked-screen');
+    const dash = $('prod-dashboard');
+    if (!state.account) {
+      if (locked) locked.style.display = 'block';
+      if (dash) dash.style.display = 'none';
+      return;
+    }
+    if (locked) locked.style.display = 'none';
+    if (dash) dash.style.display = 'block';
+
+    setText('prod-month-label', `Tracking Period: ${state.trackingMonth}`);
+    const dt = new Date(state.lastProdUpdated || Date.now());
+    setText('prod-last-updated', `Last updated: ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
+
+    const qHist = state.monthlyQuizHistory || [];
+    const gains = (state.monthlyPointGains || [0, 0, 0, 0]).map((v, idx) => ({ label: `Week ${idx + 1}`, val: v }));
+    const spends = (state.monthlyPointSpending || [0, 0, 0, 0]).map((v, idx) => ({ label: `Week ${idx + 1}`, val: v }));
+
+    const avgQuiz = qHist.length > 0
+      ? Math.round(qHist.reduce((acc, x) => acc + x.pct, 0) / qHist.length) + '%'
+      : 'No quizzes';
+    const totalGain = gains.reduce((acc, x) => acc + x.val, 0);
+    const totalSpent = spends.reduce((acc, x) => acc + x.val, 0);
+
+    setText('stat-avg-quiz', avgQuiz);
+    setText('stat-month-gain', `${totalGain} pts`);
+    setText('stat-month-spent', `${totalSpent} pts`);
+
+    const qChart = $('chart-quiz-scores');
+    const gChart = $('chart-point-gains');
+    const sChart = $('chart-point-spending');
+    if (qChart) qChart.innerHTML = renderBarChartSVG(qHist.map(q => ({ label: q.label, val: q.pct })), 'var(--accent)', '%');
+    if (gChart) gChart.innerHTML = renderBarChartSVG(gains, 'var(--warn)', '');
+    if (sChart) sChart.innerHTML = renderBarChartSVG(spends, 'var(--danger)', '');
+  }
+
+  function runProductivityAnalysis() {
+    if (!state.account) return;
+    const panel = $('prod-analysis-panel');
+    const body = $('prod-analysis-body');
+    if (!panel || !body) return;
+
+    const qHist = state.monthlyQuizHistory || [];
+    const totalGain = (state.monthlyPointGains || []).reduce((a, b) => a + b, 0);
+    const totalSpent = (state.monthlyPointSpending || []).reduce((a, b) => a + b, 0);
+    const netPts = totalGain - totalSpent;
+
+    let trendLine = 'Complete at least 2 quizzes this month to compute score momentum.';
+    if (qHist.length >= 2) {
+      const first = qHist[0].pct;
+      const last = qHist[qHist.length - 1].pct;
+      const diff = last - first;
+      trendLine = diff > 0
+        ? `Your quiz score improved by <strong>+${diff}%</strong> from ${first}% to ${last}%.`
+        : diff < 0
+          ? `Your latest quiz score dipped by <strong>${diff}%</strong> (${first}% → ${last}%). Review tricky flashcards before your next attempt.`
+          : `Your quiz accuracy held steady at <strong>${last}%</strong>.`;
+    } else if (qHist.length === 1) {
+      trendLine = `1 quiz logged so far at <strong>${qHist[0].pct}%</strong>. Take a second quiz to measure improvement.`;
+    }
+
+    const trickyTopics = [...new Set((state.flashcards || []).filter(c => c.status === 'tricky').map(c => c.topic))];
+    const weakText = trickyTopics.length > 0 ? trickyTopics.join(', ') : 'None flagged yet';
+
+    body.innerHTML = `
+      • <strong>Quiz Trend:</strong> ${trendLine}<br/>
+      • <strong>Points Flow:</strong> Gained <strong>${totalGain} pts</strong> vs. Spent <strong>${totalSpent} pts</strong> (Net monthly change: <strong>${netPts >= 0 ? '+' : ''}${netPts} pts</strong>).<br/>
+      • <strong>Topics Needing Revision:</strong> ${weakText}
+    `;
+    panel.style.display = 'block';
+  }
+
+  function runAIInterpretation() {
+    if (!state.account) return;
+    const cfg = getTierConfig();
+    const out = $('prod-ai-interp-body');
+    if (!out) return;
+
+    if (cfg.key !== 'main' && cfg.key !== 'anchor') {
+      out.innerHTML = `<span style="color:var(--danger);font-weight:700;">🔒 Exclusive Feature:</span> AI Study Interpretation is available exclusively on the <strong>Main Offer ($2.99)</strong> and <strong>Higher Anchor ($4.99)</strong> plans.`;
+      return;
+    }
+
+    const qHist = state.monthlyQuizHistory || [];
+    const avg = qHist.length ? Math.round(qHist.reduce((a, b) => a + b.pct, 0) / qHist.length) : 0;
+    const tricky = (state.flashcards || []).filter(c => c.status === 'tricky');
+    const topWeak = tricky.length ? tricky[0].topic : 'Stoichiometry & Moles';
+    const totalGain = (state.monthlyPointGains || []).reduce((a, b) => a + b, 0);
+    const totalSpent = (state.monthlyPointSpending || []).reduce((a, b) => a + b, 0);
+
+    out.innerHTML = `
+      <div style="color:var(--text);">
+        <strong>🤖 Catalyst AI Diagnostic (${cfg.name}):</strong><br/>
+        1. <strong>Mastery Diagnosis:</strong> ${qHist.length === 0 ? 'No quizzes logged yet this month—run a 10-question diagnostic quiz to establish your baseline.' : `Across ${qHist.length} quiz(zes), your mean score is <strong>${avg}%</strong>. ${avg >= 75 ? 'You are demonstrating strong exam readiness; step up to Olympiad Mode (+1 / -1) to eliminate careless errors.' : 'Focus on foundational recall and unit conversions before attempting timed speed drills.'}`}<br/>
+        2. <strong>Priority Revision Target:</strong> Prioritize <strong>${topWeak}</strong> (${tricky.length} active error flashcard${tricky.length === 1 ? '' : 's'}). Use the <em>Step-by-Step Calc</em> mode in Chat to drill worked examples.<br/>
+        3. <strong>Point Efficiency Strategy:</strong> You have earned <strong>${totalGain} pts</strong> and spent <strong>${totalSpent} pts</strong> this month. Maintain your daily 24-hour streak (+30 pts max/day) to bank free 7-day tier unlocks.
+      </div>
+    `;
+  }
+
+  function resetProductivityData() {
+    if (!state.account) return;
+    if (!confirm('Reset all monthly quiz scores and monthly point gain/spending graphs to zero?')) return;
+    state.monthlyQuizHistory = [];
+    state.monthlyPointGains = [0, 0, 0, 0];
+    state.monthlyPointSpending = [0, 0, 0, 0];
+    state.lastProdUpdated = Date.now();
+    const panel = $('prod-analysis-panel');
+    if (panel) panel.style.display = 'none';
+    const interp = $('prod-ai-interp-body');
+    if (interp) interp.innerHTML = 'Monthly charts reset to zero. Complete a quiz or earn points to begin tracking.';
+    saveState();
+    renderProductivityPage();
+  }
+
+  /* ========================================================= */
+  /* 7. QUIZZES (10–25 QUESTIONS, ESCALATING INTERVALS) & SIM  */
+  /* ========================================================= */
+  const MASTER_QUESTION_POOL = [
+    { diff: 1, topic: 'Stoichiometry', q: 'What is the molar mass (Mr) of CaCO₃? (Ca=40, C=12, O=16)', opts: ['68 g/mol', '84 g/mol', '100 g/mol', '116 g/mol'], ans: 2, trap: 'Forgetting to multiply oxygen by 3.', rule: '40 + 12 + (3 × 16) = 100 g/mol.' },
+    { diff: 1, topic: 'Periodic Table', q: 'Elements in the same group of the Periodic Table have the same number of:', opts: ['Electron shells', 'Outer-shell (valence) electrons', 'Neutrons', 'Nucleons'], ans: 1, trap: 'Confusing groups with periods.', rule: 'Group number equals valence electrons.' },
+    { diff: 1, topic: 'Acids & Bases', q: 'Which gas is produced when dilute hydrochloric acid reacts with magnesium?', opts: ['Oxygen', 'Carbon dioxide', 'Hydrogen', 'Chlorine'], ans: 2, trap: 'Confusing metal + acid with carbonate + acid.', rule: 'Metal + Acid → Salt + Hydrogen gas (H₂).' },
+    { diff: 1, topic: 'Bonding', q: 'Which type of bonding involves electrostatic attraction between oppositely charged ions?', opts: ['Covalent', 'Metallic', 'Ionic', 'Hydrogen bonding'], ans: 2, trap: 'Mixing up sharing with electron transfer.', rule: 'Ionic bonds form via electron transfer.' },
+    { diff: 1, topic: 'Qualitative Analysis', q: 'Which gas relights a glowing wooden splint?', opts: ['Hydrogen', 'Carbon dioxide', 'Oxygen', 'Ammonia'], ans: 2, trap: 'Confusing glowing splint (O₂) with squeaky pop (H₂).', rule: 'Oxygen relights a glowing splint.' },
+    { diff: 1, topic: 'Organic Chemistry', q: 'What is the general formula of alkanes?', opts: ['CₙH₂ₙ', 'CₙH₂ₙ₊₂', 'CₙH₂ₙ₋₂', 'CₙH₂ₙ₊₁OH'], ans: 1, trap: 'Using the alkene general formula.', rule: 'Alkanes follow CₙH₂ₙ₊₂.' },
+
+    { diff: 2, topic: 'Stoichiometry', q: 'How many moles are present in 36 dm³ of oxygen gas at RTP (24 dm³/mol)?', opts: ['0.67 mol', '1.50 mol', '2.00 mol', '12.0 mol'], ans: 1, trap: 'Multiplying 36 × 24 instead of dividing.', rule: 'n = V ÷ 24 = 36 ÷ 24 = 1.50 mol.' },
+    { diff: 2, topic: 'Acids & Bases', q: 'Which oxide is amphoteric and reacts with both HCl(aq) and NaOH(aq)?', opts: ['Na₂O', 'SO₂', 'Al₂O₃', 'CuO'], ans: 2, trap: 'Assuming all metal oxides are strictly basic.', rule: 'Al₂O₃ and ZnO are amphoteric.' },
+    { diff: 2, topic: 'Electrochemistry', q: 'During electrolysis of molten lead(II) bromide, what forms at the positive anode?', opts: ['Lead metal', 'Bromine vapor', 'Hydrogen gas', 'Oxygen gas'], ans: 1, trap: 'Reversing anode and cathode products.', rule: 'Br⁻ anions oxidize at the positive anode to Br₂.' },
+    { diff: 2, topic: 'Bonding', q: 'Why does graphite conduct electricity while diamond does not?', opts: ['Graphite is ionic', 'Graphite has delocalized electrons between layers', 'Diamond has weak bonds', 'Graphite has mobile ions'], ans: 1, trap: 'Saying weak forces carry current.', rule: 'Each carbon in graphite has 1 delocalized electron.' },
+    { diff: 2, topic: 'Qualitative Analysis', q: 'Adding aqueous NaOH to a solution gives a green precipitate insoluble in excess. Which ion is present?', opts: ['Cu²⁺', 'Fe²⁺', 'Fe³⁺', 'Cr³⁺'], ans: 1, trap: 'Confusing Fe²⁺ with Cr³⁺.', rule: 'Fe²⁺ gives green Fe(OH)₂ insoluble in excess NaOH.' },
+    { diff: 2, topic: 'Rates & Energetics', q: 'How does a catalyst increase the rate of a chemical reaction?', opts: ['Increases kinetic energy', 'Provides an alternative pathway with lower activation energy', 'Increases ΔH', 'Increases concentration'], ans: 1, trap: 'Thinking catalysts change ΔH.', rule: 'Catalysts lower activation energy (Ea).' },
+
+    { diff: 3, topic: 'Stoichiometry', q: 'What volume of 0.50 mol/dm³ H₂SO₄ is needed to neutralize 25.0 cm³ of 1.00 mol/dm³ NaOH?', opts: ['12.5 cm³', '25.0 cm³', '50.0 cm³', '100.0 cm³'], ans: 1, trap: 'Forgetting the 1:2 mole ratio (H₂SO₄ + 2NaOH).', rule: 'n(NaOH)=0.025 → n(H₂SO₄)=0.0125 → V=25.0 cm³.' },
+    { diff: 3, topic: 'Stoichiometry', q: 'A compound has 40.0% C, 6.7% H, and 53.3% O by mass. Find its empirical formula (C=12, H=1, O=16):', opts: ['CHO', 'CH₂O', 'C₂H₄O₂', 'CH₃O'], ans: 1, trap: 'Confusing empirical and molecular formula.', rule: '3.33 : 6.7 : 3.33 = 1 : 2 : 1 (CH₂O).' },
+    { diff: 3, topic: 'Electrochemistry', q: 'In electrolysis of concentrated aqueous NaCl (brine), which two gases form?', opts: ['H₂ at cathode, O₂ at anode', 'H₂ at cathode, Cl₂ at anode', 'Na at cathode, Cl₂ at anode', 'O₂ at cathode, Cl₂ at anode'], ans: 1, trap: 'Selecting O₂ at anode for concentrated brine.', rule: 'H₂ at cathode and Cl₂ at anode.' },
+    { diff: 3, topic: 'Organic Chemistry', q: 'Which reagent distinguishes between ethane and ethene at room temperature?', opts: ['Limewater', 'Aqueous bromine (bromine water)', 'Acidified BaCl₂', 'Universal indicator'], ans: 1, trap: 'Using limewater.', rule: 'Ethene decolorizes orange-brown bromine water.' },
+    { diff: 3, topic: 'Qualitative Analysis', q: 'Warming a salt with NaOH(aq) and aluminium foil produces NH₃ gas. The salt contains:', opts: ['CO₃²⁻', 'SO₄²⁻', 'NO₃⁻', 'Cl⁻'], ans: 2, trap: 'Confusing nitrate test with ammonium test.', rule: 'Al + NaOH reduces NO₃⁻ to NH₃.' },
+    { diff: 3, topic: 'Rates & Energetics', q: 'For N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔH = -92 kJ/mol), high pressure and low temperature will:', opts: ['Shift equilibrium right, increasing NH₃ yield', 'Shift equilibrium left', 'Have no effect on yield', 'Reduce yield'], ans: 0, trap: 'Miscounting gas moles (4 mol → 2 mol).', rule: 'Favors fewer gas moles and exothermic direction.' },
+
+    { diff: 4, topic: 'Stoichiometry', q: 'Heating 10.0 g of CaCO₃ (Mr=100) gives 4.48 g of CaO (Mr=56). Calculate percentage yield:', opts: ['44.8%', '56.0%', '80.0%', '89.6%'], ans: 2, trap: 'Dividing 4.48 by 10.0 directly.', rule: 'Theoretical CaO = 5.60 g; (4.48 / 5.60) × 100 = 80.0%.' },
+    { diff: 4, topic: 'Stoichiometry', q: 'A hydrocarbon has empirical formula CH₂ and Mr = 70. What is its molecular formula?', opts: ['C₄H₈', 'C₅H₁₀', 'C₆H₁₂', 'C₅H₁₂'], ans: 1, trap: 'Using Mr(CH₂)=13 instead of 14.', rule: '70 ÷ 14 = 5 → C₅H₁₀.' },
+    { diff: 4, topic: 'Electrochemistry', q: 'Which half-equation represents oxidation of hydroxide ions at an inert anode?', opts: ['4OH⁻ → 2H₂O + O₂ + 4e⁻', '2H⁺ + 2e⁻ → H₂', '2OH⁻ + 2e⁻ → H₂ + O₂', '4OH⁻ + 4e⁻ → 2H₂O + O₂'], ans: 0, trap: 'Putting electrons on reactant side for oxidation.', rule: '4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻.' },
+    { diff: 4, topic: 'Organic Chemistry', q: 'Ethanoic acid + ethanol (with conc. H₂SO₄) produces:', opts: ['Ethyl ethanoate', 'Methyl propanoate', 'Diethyl ether', 'Ethanal'], ans: 0, trap: 'Reversing alkyl and alkanoate parts.', rule: 'Ethanol + ethanoic acid → ethyl ethanoate + water.' },
+    { diff: 4, topic: 'Acids & Bases', q: 'Which reagents best prepare pure, dry insoluble lead(II) sulfate (PbSO₄)?', opts: ['PbO(s) + H₂SO₄(aq)', 'Pb(s) + H₂SO₄(aq)', 'Pb(NO₃)₂(aq) + Na₂SO₄(aq)', 'PbCO₃(s) + H₂SO₄(aq)'], ans: 2, trap: 'Using insoluble PbO/PbCO₃ which gets coated in PbSO₄.', rule: 'Mix two soluble solutions for ionic precipitation.' },
+    { diff: 4, topic: 'Periodic Table', q: 'Across Period 3 from Na to Cl, atomic radius decreases because:', opts: ['Electron shells decrease', 'Nuclear charge increases with similar shielding', 'Electronegativity drops', 'Neutrons decrease'], ans: 1, trap: 'Saying shell count changes across a period.', rule: 'Greater nuclear pull on the same shell pulls electrons closer.' },
+    { diff: 4, topic: 'Stoichiometry', q: 'How many total ions are in 0.25 mol of Al₂(SO₄)₃? (L = 6.02 × 10²³ mol⁻¹)', opts: ['1.51 × 10²³', '3.01 × 10²³', '7.53 × 10²³', '1.20 × 10²⁴'], ans: 2, trap: 'Forgetting 5 ions per formula unit (2 Al³⁺ + 3 SO₄²⁻).', rule: '0.25 × 5 × 6.02 × 10²³ = 7.53 × 10²³ ions.' }
+  ];
+
+  let activeQuizQuestions = [];
+  let quizIdx = 0;
+  let quizMarks = 0;
+  let quizCorrectCount = 0;
+  let quizTimerInt = null;
+  let currentExamMode = 'normal';
+
+  function startQuiz() {
+    const srcEl = $('quiz-source-select');
+    const countEl = $('quiz-count-select');
+    const modeEl = $('exam-mode-select');
+    if (!srcEl || !countEl || !modeEl) return;
+
+    const src = srcEl.value;
+    const count = parseInt(countEl.value, 10) || 15;
+    currentExamMode = modeEl.value;
+    const cfg = getTierConfig();
+
+    if (src === 'weakspot' && cfg.key !== 'anchor' && !state.weakSpotUnlocked) {
+      if (confirm('Unlock the Weak-Spot Tree for 60 pts?')) {
+        if (!spendPoints(60)) return;
+        state.weakSpotUnlocked = true;
+        saveState();
+      } else return;
+    }
+
+    let pool = [...MASTER_QUESTION_POOL];
+    if (src === 'anchor_sim') {
+      if (cfg.key !== 'anchor') {
+        alert('Higher Anchor Exam Simulation requires the $4.99 Higher Anchor plan (or 7-day trial unlock).');
+        return;
+      }
+      const chosenTopics = Array.from(document.querySelectorAll('#sim-topic-chips .topic-check.selected')).map(el => el.dataset.topic);
+      if (chosenTopics.length === 0) {
+        alert('Select at least one exam concept topic for your simulation.');
+        return;
+      }
+      const filtered = pool.filter(q => chosenTopics.includes(q.topic));
+      if (filtered.length > 0) pool = filtered;
+      state.examSimActive = true;
+      state.examSimTopics = chosenTopics;
+      saveState();
+    } else {
+      const topicFilter = ($('quiz-topic-input')?.value || '').trim().toLowerCase();
+      if (topicFilter && topicFilter !== 'all' && topicFilter !== 'all topics') {
+        const matched = pool.filter(q => q.topic.toLowerCase().includes(topicFilter) || q.q.toLowerCase().includes(topicFilter));
+        if (matched.length > 0) pool = matched;
+      }
+    }
+
+    pool.sort((a, b) => a.diff - b.diff);
+    activeQuizQuestions = [];
+    for (let i = 0; i < count; i++) {
+      const targetInterval = Math.min(4, Math.floor((i / count) * 4) + 1);
+      const tierMatches = pool.filter(item => item.diff === targetInterval);
+      const sourceList = tierMatches.length > 0 ? tierMatches : pool;
+      activeQuizQuestions.push(sourceList[i % sourceList.length]);
+    }
+    activeQuizQuestions.sort((a, b) => a.diff - b.diff);
+
+    quizIdx = 0;
+    quizMarks = 0;
+    quizCorrectCount = 0;
+    clearInterval(quizTimerInt);
+
+    if ($('quiz-setup-box')) $('quiz-setup-box').style.display = 'none';
+    if ($('quiz-result-box')) $('quiz-result-box').style.display = 'none';
+    if ($('active-quiz-box')) $('active-quiz-box').style.display = 'block';
+    setText('quiz-live-score', 'Marks: 0');
+
+    if (src === 'speed') {
+      let sec = count * 8;
+      setText('quiz-timer', sec + 's');
+      quizTimerInt = setInterval(() => {
+        sec--;
+        setText('quiz-timer', sec + 's');
+        if (sec <= 0) { clearInterval(quizTimerInt); finishQuiz(); }
+      }, 1000);
+    } else {
+      setText('quiz-timer', '');
+    }
+    renderQuizQ();
+  }
+
+  function renderQuizQ() {
+    if (quizIdx >= activeQuizQuestions.length) {
+      finishQuiz();
+      return;
+    }
+    const item = activeQuizQuestions[quizIdx];
+    const intervalLabels = {
+      1: 'Interval 1: Foundation',
+      2: 'Interval 2: Application',
+      3: 'Interval 3: Multi-Step Analysis',
+      4: 'Interval 4: High Exam Mastery'
+    };
+    setText('quiz-progress', `Q${quizIdx + 1}/${activeQuizQuestions.length} • ${item.topic}`);
+    setText('quiz-diff-badge', intervalLabels[item.diff] || 'Standard');
+    setText('quiz-q-text', item.q);
+
+    const box = $('quiz-options');
+    if (!box) return;
+    box.innerHTML = '';
+    item.opts.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-opt';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (i === item.ans) {
+          quizMarks += 1;
+          quizCorrectCount += 1;
+        } else {
+          if (currentExamMode === 'olympiad') quizMarks -= 1;
+          if (state.account) {
+            state.flashcards.unshift({
+              id: Date.now() + Math.random(),
+              topic: item.topic,
+              front: item.q,
+              trap: item.trap,
+              context: item.rule,
+              status: 'tricky'
+            });
+          }
+        }
+        setText('quiz-live-score', `Marks: ${quizMarks}`);
+        quizIdx++;
+        renderQuizQ();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function finishQuiz() {
+    clearInterval(quizTimerInt);
+    const wasSim = state.examSimActive;
+    state.examSimActive = false;
+
+    if ($('active-quiz-box')) $('active-quiz-box').style.display = 'none';
+    if ($('quiz-setup-box')) $('quiz-setup-box').style.display = 'block';
+
+    const totalQs = Math.max(1, activeQuizQuestions.length);
+    const clamped = Math.max(0, quizMarks);
+    const pct = Math.round((clamped / totalQs) * 100);
+
+    let ptsEarned = 0;
+    if (pct === 100) ptsEarned = 15;
+    else if (pct >= 75) ptsEarned = 10;
+    else if (pct >= 50) ptsEarned = 5;
+    else if (pct >= 25) ptsEarned = 2;
+
+    if (state.account) {
+      if (ptsEarned > 0) addEarnedPoints(ptsEarned);
+      state.monthlyQuizHistory.push({ label: `Q${state.monthlyQuizHistory.length + 1}`, pct });
+      if (state.monthlyQuizHistory.length > 12) state.monthlyQuizHistory.shift();
+      state.lastProdUpdated = Date.now();
+    }
+    saveState();
+
+    const res = $('quiz-result-box');
+    if (res) {
+      res.style.display = 'block';
+      res.innerHTML = `
+        <div style="margin-bottom:6px;">
+          ${wasSim ? '<span class="tag">🎓 Higher Anchor Exam Simulation Complete (AI Chat Unlocked)</span>' : ''}
+          <span class="tag">${currentExamMode === 'olympiad' ? '🏆 Olympiad Mode' : '📘 Normal Mode'}</span>
+        </div>
+        <h4>Score: ${quizMarks} / ${totalQs} marks (${pct}%)</h4>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Correct: ${quizCorrectCount} • Missed: ${totalQs - quizCorrectCount}</p>
+        <p style="color:var(--warn);font-weight:700;margin:6px 0;">${state.account ? `+${ptsEarned} pts earned & logged to Monthly Track!` : 'Sign up to bank quiz points and track monthly graphs!'}</p>
+        <p style="font-size:12px;color:var(--muted);">Missed questions were added to your Flashcards with trap explanations.</p>
+      `;
+    }
+  }
+
+  /* ========================================================= */
+  /* 8. CHEM TOOLS & PROCESS CALCULATOR                        */
+  /* ========================================================= */
+  const GLOSSARY_TERMS = [
+    { term: 'Activation Energy (Ea)', def: 'The minimum energy colliding reactant particles must possess for a reaction to occur.' },
+    { term: 'Allotropes', def: 'Different structural forms of the same element in the same physical state (e.g. diamond and graphite).' },
+    { term: 'Amphoteric Oxide', def: 'An oxide that reacts with both acids and alkalis to form a salt and water (e.g. Al₂O₃, ZnO).' },
+    { term: 'Avogadro Constant (L)', def: 'The number of particles in one mole of a substance: 6.02 × 10²³ mol⁻¹.' },
+    { term: 'Catalyst', def: 'A substance that increases the rate of a chemical reaction without being chemically changed at the end.' },
+    { term: 'Concentration', def: 'The amount of solute (in moles or grams) dissolved per 1 dm³ (1,000 cm³) of solution.' },
+    { term: 'Electrolysis', def: 'The decomposition of an ionic compound, when molten or in aqueous solution, by electric current.' },
+    { term: 'Empirical Formula', def: 'The simplest whole-number ratio of atoms of each element present in a compound.' },
+    { term: 'Endothermic Reaction', def: 'A reaction that absorbs thermal energy from the surroundings (ΔH > 0).' },
+    { term: 'Exothermic Reaction', def: 'A reaction that releases thermal energy to the surroundings (ΔH < 0).' },
+    { term: 'Isotopes', def: 'Atoms of the same element with the same number of protons but different numbers of neutrons.' },
+    { term: 'Limiting Reagent', def: 'The reactant completely consumed first in a reaction, setting the maximum product formed.' },
+    { term: 'Molar Gas Volume (RTP)', def: 'One mole of any gas occupies 24.0 dm³ at Room Temperature and Pressure (25°C, 1 atm).' },
+    { term: 'Molecular Formula', def: 'The actual number of atoms of each element present in one molecule of a compound.' },
+    { term: 'Oxidation / Reduction', def: 'OIL RIG: Oxidation Is Loss of electrons; Reduction Is Gain of electrons.' },
+    { term: 'Percentage Yield', def: '(Actual yield ÷ Theoretical yield) × 100%.' }
+  ];
+
+  function openFullScreenTool(toolId) {
+    closeFullScreenTools();
+    const el = $(toolId);
+    if (el) el.classList.add('open');
+    if (toolId === 'tool-calculator') renderProcCalcInputs();
+    if (toolId === 'tool-glossary') filterGlossary();
+  }
+
+  function renderProcCalcInputs() {
+    const type = $('proc-calc-type')?.value || 'moles';
+    const box = $('proc-calc-fields');
+    if ($('proc-calc-result')) $('proc-calc-result').style.display = 'none';
+    if (!box) return;
+
+    const templates = {
+      moles: `<label style="font-size:12px;">Mass m (g)</label><input type="number" id="pc-a" placeholder="e.g. 11" /><label style="font-size:12px;">Molar Mass Mr (g/mol)</label><input type="number" id="pc-b" placeholder="e.g. 44" />`,
+      mass: `<label style="font-size:12px;">Number of Moles n (mol)</label><input type="number" id="pc-a" placeholder="e.g. 0.25" /><label style="font-size:12px;">Molar Mass Mr (g/mol)</label><input type="number" id="pc-b" placeholder="e.g. 44" />`,
+      molar_mass: `<label style="font-size:12px;">Mass m (g)</label><input type="number" id="pc-a" placeholder="e.g. 11" /><label style="font-size:12px;">Number of Moles n (mol)</label><input type="number" id="pc-b" placeholder="e.g. 0.25" />`,
+      concentration: `<label style="font-size:12px;">Number of Moles n (mol)</label><input type="number" id="pc-a" placeholder="e.g. 0.05" /><label style="font-size:12px;">Solution Volume V (dm³)</label><input type="number" id="pc-b" placeholder="e.g. 0.25" />`,
+      volume: `<label style="font-size:12px;">Mode</label><select id="pc-vol-mode"><option value="gas_rtp">Gas Volume at RTP (V = n × 24 dm³)</option><option value="solution">Solution Volume (V = n ÷ c)</option></select><label style="font-size:12px;">Moles n (mol)</label><input type="number" id="pc-a" placeholder="e.g. 0.5" /><label style="font-size:12px;">Concentration c (mol/dm³ for Solution mode)</label><input type="number" id="pc-b" placeholder="e.g. 2.0" />`,
+      particles: `<label style="font-size:12px;">Number of Moles n (mol)</label><input type="number" id="pc-a" placeholder="e.g. 0.5" />`,
+      yield: `<label style="font-size:12px;">Actual Yield (g)</label><input type="number" id="pc-a" placeholder="e.g. 4.48" /><label style="font-size:12px;">Theoretical Yield (g)</label><input type="number" id="pc-b" placeholder="e.g. 5.60" />`,
+      empirical: `<div class="grid-3"><div><label style="font-size:11px;">El 1</label><input type="text" id="ef-s1" value="C" /></div><div><label style="font-size:11px;">Mass / %</label><input type="number" id="ef-m1" placeholder="40.0" /></div><div><label style="font-size:11px;">Ar</label><input type="number" id="ef-ar1" value="12" /></div></div><div class="grid-3"><div><label style="font-size:11px;">El 2</label><input type="text" id="ef-s2" value="H" /></div><div><label style="font-size:11px;">Mass / %</label><input type="number" id="ef-m2" placeholder="6.7" /></div><div><label style="font-size:11px;">Ar</label><input type="number" id="ef-ar2" value="1" /></div></div><div class="grid-3"><div><label style="font-size:11px;">El 3 (opt)</label><input type="text" id="ef-s3" value="O" /></div><div><label style="font-size:11px;">Mass / %</label><input type="number" id="ef-m3" placeholder="53.3" /></div><div><label style="font-size:11px;">Ar</label><input type="number" id="ef-ar3" value="16" /></div></div>`,
+      molecular: `<label style="font-size:12px;">Empirical Formula (e.g. CH2O)</label><input type="text" id="mf-emp" placeholder="CH2O" /><label style="font-size:12px;">Empirical Formula Mass</label><input type="number" id="mf-empmr" placeholder="30" /><label style="font-size:12px;">Molecular Mass (Mr)</label><input type="number" id="mf-mr" placeholder="180" />`
+    };
+    box.innerHTML = templates[type] || '';
+  }
+
+  function executeProcessCalc() {
+    const type = $('proc-calc-type')?.value;
+    const out = $('proc-calc-result');
+    if (!out) return;
+    out.style.display = 'block';
+
+    const a = parseFloat($('pc-a')?.value);
+    const b = parseFloat($('pc-b')?.value);
+
+    if (type === 'moles') {
+      if (!a || !b) { out.innerHTML = 'Enter valid Mass and Mr.'; return; }
+      out.innerHTML = `<strong>Moles (n):</strong> ${(a / b).toFixed(4)} mol<br/><span style="color:var(--muted);">n = ${a} ÷ ${b}</span>`;
+    } else if (type === 'mass') {
+      if (!a || !b) { out.innerHTML = 'Enter valid Moles and Mr.'; return; }
+      out.innerHTML = `<strong>Mass (m):</strong> ${(a * b).toFixed(3)} g<br/><span style="color:var(--muted);">m = ${a} × ${b}</span>`;
+    } else if (type === 'molar_mass') {
+      if (!a || !b) { out.innerHTML = 'Enter valid Mass and Moles.'; return; }
+      out.innerHTML = `<strong>Molar Mass (Mr):</strong> ${(a / b).toFixed(2)} g/mol<br/><span style="color:var(--muted);">Mr = ${a} ÷ ${b}</span>`;
+    } else if (type === 'concentration') {
+      if (!a || !b) { out.innerHTML = 'Enter valid Moles and Volume (dm³).'; return; }
+      out.innerHTML = `<strong>Concentration (c):</strong> ${(a / b).toFixed(4)} mol/dm³<br/><span style="color:var(--muted);">c = ${a} ÷ ${b}</span>`;
+    } else if (type === 'volume') {
+      const mode = $('pc-vol-mode')?.value;
+      if (!a) { out.innerHTML = 'Enter valid Moles.'; return; }
+      if (mode === 'gas_rtp') {
+        const v = a * 24;
+        out.innerHTML = `<strong>Gas Volume (RTP):</strong> ${v.toFixed(3)} dm³ (${(v * 1000).toFixed(0)} cm³)`;
+      } else {
+        if (!b) { out.innerHTML = 'Enter valid Concentration.'; return; }
+        const v = a / b;
+        out.innerHTML = `<strong>Solution Volume:</strong> ${v.toFixed(4)} dm³ (${(v * 1000).toFixed(1)} cm³)`;
+      }
+    } else if (type === 'particles') {
+      if (!a) { out.innerHTML = 'Enter valid Moles.'; return; }
+      out.innerHTML = `<strong>Particles (N):</strong> ${(a * 6.02).toFixed(3)} × 10²³`;
+    } else if (type === 'yield') {
+      if (isNaN(a) || !b) { out.innerHTML = 'Enter valid yields.'; return; }
+      out.innerHTML = `<strong>Percentage Yield:</strong> ${((a / b) * 100).toFixed(2)}%`;
+    } else if (type === 'empirical') {
+      const items = [];
+      for (let i = 1; i <= 3; i++) {
+        const sym = ($('ef-s' + i)?.value || '').trim();
+        const mass = parseFloat($('ef-m' + i)?.value);
+        const ar = parseFloat($('ef-ar' + i)?.value);
+        if (sym && mass > 0 && ar > 0) items.push({ sym, mol: mass / ar });
+      }
+      if (items.length < 2) { out.innerHTML = 'Enter at least 2 elements.'; return; }
+      const minMol = Math.min(...items.map(x => x.mol));
+      const ratios = items.map(x => ({ sym: x.sym, raw: x.mol / minMol }));
+      let mult = 1;
+      if (ratios.some(r => Math.abs((r.raw % 1) - 0.5) < 0.12)) mult = 2;
+      else if (ratios.some(r => Math.abs((r.raw % 1) - 0.33) < 0.1 || Math.abs((r.raw % 1) - 0.67) < 0.1)) mult = 3;
+      const formula = ratios.map(r => r.sym + (Math.round(r.raw * mult) > 1 ? Math.round(r.raw * mult) : '')).join('');
+      out.innerHTML = `<strong>Empirical Formula:</strong> ${formula}`;
+    } else if (type === 'molecular') {
+      const emp = ($('mf-emp')?.value || '').trim();
+      const empMr = parseFloat($('mf-empmr')?.value);
+      const fullMr = parseFloat($('mf-mr')?.value);
+      if (!emp || !empMr || !fullMr) { out.innerHTML = 'Fill all fields.'; return; }
+      const factor = Math.max(1, Math.round(fullMr / empMr));
+      const expanded = emp.replace(/([A-Z][a-z]*)(\d*)/g, (_, el, num) => {
+        const count = (num ? parseInt(num, 10) : 1) * factor;
+        return el + (count > 1 ? count : '');
+      });
+      out.innerHTML = `<strong>Molecular Formula:</strong> ${expanded} (n = ${factor})`;
+    }
+  }
+
+  function filterGlossary() {
+    const q = ($('glossary-search')?.value || '').toLowerCase();
+    const list = $('glossary-list');
+    if (!list) return;
+    list.innerHTML = GLOSSARY_TERMS.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q))
+      .map(g => `<div class="card-box"><strong style="color:var(--accent);">${g.term}</strong><p style="font-size:13px;margin-top:4px;">${g.def}</p></div>`).join('');
+  }
+
+  /* ========================================================= */
+  /* 9. ACCOUNT MANAGER, CHECKOUT, FLASHCARDS & STREAK         */
+  /* ========================================================= */
+  let pendingCheckout = { type: 'plan', tier: 'main', amount: 2.99, label: 'Main Offer ($2.99 / Month)' };
+
+  function openAccountManager(subTab) {
+    closeAllDrawers();
+    const d = $('account-drawer');
+    if (d) d.classList.add('open');
+    switchAcctTab(subTab || 'details');
+  }
+
+  function switchAcctTab(tabName) {
+    ['details', 'points', 'plan', 'friends'].forEach(t => {
+      const tabBtn = $('acct-tab-' + t);
+      const panel = $('acct-panel-' + t);
+      if (tabBtn) tabBtn.classList.toggle('active', t === tabName);
+      if (panel) panel.style.display = t === tabName ? 'block' : 'none';
+    });
+    renderFriendsList();
+  }
+
+  let draftSignupAvatar = null;
+
+  function compressAvatarFile(file, callback) {
+    try {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        alert('Please select a valid image file.');
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        alert('Please choose an image under 4 MB so lightweight storage stays fast.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 160;
+            let w = img.width || maxDim;
+            let h = img.height || maxDim;
+            if (w > h) {
+              if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            } else {
+              if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            callback(dataUrl);
+          } catch (canvasErr) {
+            callback(ev.target.result);
+          }
+        };
+        img.onerror = function () { alert('Could not read that image.'); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function () { alert('Failed to load image file.'); };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.warn('Avatar compression guard:', err);
+    }
+  }
+
+  function renderAvatarElements() {
+    const activeSrc = state.account ? (state.profileAvatar || null) : null;
+    const hdrImg = $('hdr-avatar-img');
+    const hdrIco = $('hdr-avatar-ico');
+    if (hdrImg && hdrIco) {
+      if (activeSrc) {
+        hdrImg.src = activeSrc;
+        hdrImg.style.display = 'inline-block';
+        hdrIco.style.display = 'none';
+      } else {
+        hdrImg.removeAttribute('src');
+        hdrImg.style.display = 'none';
+        hdrIco.style.display = 'inline';
+      }
+    }
+
+    const profBox = $('prof-avatar-preview');
+    if (profBox) {
+      const initial = (state.account?.username || 'U').slice(0, 1).toUpperCase();
+      profBox.innerHTML = activeSrc ? `<img src="${activeSrc}" alt="Profile Picture" />` : initial;
+    }
+
+    const regBox = $('reg-avatar-preview');
+    if (regBox) {
+      regBox.innerHTML = draftSignupAvatar ? `<img src="${draftSignupAvatar}" alt="Preview" />` : '👤';
+    }
+  }
+
+  function generateNewCatalystId() {
+    const inp = $('reg-catalyst-id');
+    if (inp) inp.value = `CAT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+
+  function completeSignUp() {
+    const username = ($('reg-username')?.value || '').trim();
+    const email = ($('reg-email')?.value || '').trim();
+    let catId = ($('reg-catalyst-id')?.value || '').trim();
+    const phone = ($('reg-phone')?.value || '').trim();
+    const chosenPlan = $('reg-plan')?.value || 'free';
+
+    if (!username || !email || !phone) {
+      alert('Please fill in Username, Email, and Phone Number to sign up.');
+      return;
+    }
+    if (!catId) catId = `CAT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    state.account = { username, email, catalystId: catId, phone };
+    if (draftSignupAvatar) {
+      state.profileAvatar = draftSignupAvatar;
+      draftSignupAvatar = null;
+    }
+    state.lockedPts = 15;
+    state.lastProdUpdated = Date.now();
+
+    if (chosenPlan === 'free') {
+      state.tier = 'free';
+      saveState();
+      alert(`Welcome to Catalyst AI, ${username}! Your Catalyst ID is ${catId}.`);
+    } else {
+      state.tier = 'free';
+      saveState();
+      const priceMap = { cheap: 0.99, main: 2.99, anchor: 4.99 };
+      selectPlanForCheckout(chosenPlan, priceMap[chosenPlan]);
+      alert(`Account created (${catId})! Complete your EcoCash payment to +263 77 3410 290 to activate your selected plan.`);
+    }
+  }
+
+  function selectPlanForCheckout(tier, amount) {
+    if (!state.account) {
+      openAccountManager('details');
+      alert('Please sign up and enter your details before selecting a payment plan.');
+      return;
+    }
+    if (tier === 'free') {
+      state.tier = 'free';
+      saveState();
+      alert('Switched to Free Plan.');
+      return;
+    }
+    const labels = {
+      cheap: 'Cheap Version ($0.99 / 72 Hours)',
+      main: 'Main Offer ($2.99 / Month)',
+      anchor: 'Higher Anchor ($4.99 / Month)'
+    };
+    pendingCheckout = { type: 'plan', tier, amount: Number(amount), label: labels[tier] };
+    setText('checkout-item-label', pendingCheckout.label);
+    setText('checkout-amount-txt', `$${Number(amount).toFixed(2)}`);
+    openAccountManager('plan');
+  }
+
+  function confirmEcoCashPayment() {
+    const ref = ($('ecocash-ref-input')?.value || '').trim();
+    if (!ref || ref.length < 4) {
+      alert(`Please send $${pendingCheckout.amount.toFixed(2)} via EcoCash to ${ECOCASH_NUMBER} and enter your reference code.`);
+      return;
+    }
+    if (pendingCheckout.type === 'plan') {
+      state.tier = pendingCheckout.tier;
+      addEarnedPoints(pendingCheckout.tier === 'cheap' ? 50 : pendingCheckout.tier === 'main' ? 150 : 300);
+      alert(`✅ EcoCash Reference (${ref}) recorded! ${pendingCheckout.label} is now active.`);
+    } else {
+      addEarnedPoints(150);
+      alert(`✅ EcoCash Reference (${ref}) recorded! +150 Catalyst Points added.`);
+    }
+    if ($('ecocash-ref-input')) $('ecocash-ref-input').value = '';
+    saveState();
+  }
+
+  function redeemTesterCode() {
+    const raw = ($('beta-code-input')?.value || '').trim().toUpperCase();
+    const match = ACCESS_CODES[raw];
+    if (!match) { alert('Invalid access code.'); return; }
+    if (!state.account) {
+      state.account = { username: 'Catalyst_User', email: 'user@changeai.app', catalystId: 'CAT-2026-9001', phone: ECOCASH_NUMBER };
+    }
+    state.tier = match.tier;
+    addEarnedPoints(match.bonusPts);
+    state.weakSpotUnlocked = true;
+    if ($('beta-code-input')) $('beta-code-input').value = '';
+    saveState();
+    alert(`✅ Access code applied: ${match.label} activated!`);
+  }
+
+  function renderFlashcards(filter) {
+    const list = $('fc-list');
+    if (!list) return;
+    if (!state.account) {
+      list.innerHTML = `
+        <div class="card-box" style="text-align:center;padding:24px 16px;">
+          <div style="font-size:28px;margin-bottom:6px;">🔒</div>
+          <h4>Flashcards Locked in No Account Mode</h4>
+          <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;">
+            Sign in or create a free Catalyst AI account to unlock Error & Concept Flashcards and save missed quiz questions.
+          </p>
+          <button type="button" class="btn btn-sm" data-action="open-account" data-tab="details">Sign Up / Sign In to Unlock</button>
+        </div>
+      `;
+      return;
+    }
+    const cards = (state.flashcards || []).filter(c => filter === 'all' || c.status === filter);
+    list.innerHTML = cards.map(c => `
+      <div class="fc-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span class="tag">${c.topic}</span>
+          <button type="button" class="btn btn-sec btn-sm" data-action="toggle-fc" data-id="${c.id}">${c.status === 'mastered' ? '✓ Mastered' : '⚡ Still Tricky'}</button>
+        </div>
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">Q: ${c.front}</div>
+        <div style="font-size:12px;color:var(--danger);margin-bottom:4px;"><strong>Trap:</strong> ${c.trap}</div>
+        <div style="font-size:12px;color:var(--accent);"><strong>Rule:</strong> ${c.context}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderFriendsList() {
+    const box = $('friends-list-container');
+    const qList = $('group-friends-quick-list');
+    if (box) {
+      box.innerHTML = (state.friends || []).map((f, idx) => `
+        <div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>${f.name}</strong> <span class="tag">${f.id}</span></div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-sec btn-sm" data-action="invite-friend" data-name="${f.name}">+ Room</button>
+            <button type="button" class="btn btn-sec btn-sm" data-action="remove-friend" data-idx="${idx}">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    if (qList) {
+      qList.innerHTML = state.friends && state.friends.length
+        ? state.friends.map(f => `<button type="button" class="btn btn-sec btn-sm" style="margin:3px;" data-action="invite-friend" data-name="${f.name}">+ ${f.name} (${f.id})</button>`).join('')
+        : 'Add friends inside Account Manager → Catalyst Friends.';
+    }
+  }
+
+  const STREAK_BANK = [
+    { q: 'Level 1 (+2 pts): What is the chemical formula of a sulfate ion?', opts: ['SO₄²⁻', 'SO₃²⁻', 'S²⁻', 'HSO₄⁻'], ans: 0, note: 'Sulfate is SO₄²⁻.' },
+    { q: 'Level 2 (+4 pts): Which gas turns damp red litmus paper blue?', opts: ['Chlorine', 'Ammonia', 'Carbon dioxide', 'Sulfur dioxide'], ans: 1, note: 'Ammonia (NH₃) is alkaline.' },
+    { q: 'Level 3 (+6 pts): In electrolysis of molten PbBr₂, what forms at the cathode (-)?', opts: ['Bromine gas', 'Lead metal', 'Hydrogen gas', 'Oxygen gas'], ans: 1, note: 'Pb²⁺ cations are reduced at the cathode.' },
+    { q: 'Level 4 (+8 pts): Calculate the Mr of CaCO₃ (Ca=40, C=12, O=16):', opts: ['68', '84', '100', '116'], ans: 2, note: '40 + 12 + 48 = 100.' },
+    { q: 'Level 5 (+10 pts): An oxidizing agent is a substance that:', opts: ['Donates electrons', 'Accepts electrons and is reduced', 'Increases in oxidation state', 'Always contains oxygen'], ans: 1, note: 'Oxidizing agents accept electrons and get reduced.' }
+  ];
+  let streakStep = 0, streakPot = 0;
+
+  function loadStreakQuestion() {
+    if (streakStep >= STREAK_REWARDS.length) {
+      addEarnedPoints(streakPot);
+      state.lastOpenerTime = Date.now();
+      saveState();
+      closeAllDrawers();
+      return;
+    }
+    const item = STREAK_BANK[streakStep];
+    for (let i = 0; i < 5; i++) {
+      const el = $('lad-' + i);
+      if (el) el.className = 'ladder-node' + (i < streakStep ? ' done' : i === streakStep ? ' active' : '');
+    }
+    setText('streak-lvl', streakStep + 1);
+    setText('streak-step-val', '+' + STREAK_REWARDS[streakStep] + ' pts');
+    setText('streak-pot', streakPot + ' pts');
+    setText('streak-q', item.q);
+    if ($('streak-feedback')) $('streak-feedback').textContent = '';
+    if ($('bank-btn')) $('bank-btn').style.display = streakPot > 0 ? 'inline-flex' : 'none';
+    if ($('next-streak-btn')) $('next-streak-btn').style.display = 'none';
+
+    const optsDiv = $('streak-opts');
+    if (!optsDiv) return;
+    optsDiv.innerHTML = '';
+    item.opts.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-opt';
+      b.textContent = opt;
+      b.onclick = () => {
+        optsDiv.querySelectorAll('.quiz-opt').forEach(btn => btn.disabled = true);
+        if (idx === item.ans) {
+          b.classList.add('correct');
+          streakPot += STREAK_REWARDS[streakStep];
+          streakStep++;
+          setText('streak-pot', streakPot + ' pts');
+          if ($('bank-btn')) $('bank-btn').style.display = 'inline-flex';
+          if (streakStep < STREAK_REWARDS.length) {
+            if ($('next-streak-btn')) {
+              $('next-streak-btn').textContent = `Risk Next (+${STREAK_REWARDS[streakStep]} pts)`;
+              $('next-streak-btn').style.display = 'inline-flex';
+            }
+            if ($('streak-feedback')) $('streak-feedback').innerHTML = `<span style="color:var(--accent);">✓ Correct! Bank ${streakPot} pts or risk the next level?</span>`;
+          } else {
+            if ($('streak-feedback')) $('streak-feedback').innerHTML = `<span style="color:var(--accent);">🏆 Full 5-Step Streak Cleared! Bank ${streakPot} pts.</span>`;
+          }
+        } else {
+          b.classList.add('wrong');
+          streakPot = 0;
+          state.lastOpenerTime = Date.now();
+          saveState();
+          if ($('streak-feedback')) $('streak-feedback').innerHTML = `<span style="color:var(--danger);">✗ Wrong! ${item.note}</span>`;
+          if ($('bank-btn')) $('bank-btn').style.display = 'none';
+        }
+      };
+      optsDiv.appendChild(b);
+    });
+  }
+
+  /* ========================================================= */
+  /* 10. UI RENDER & CENTRAL DELEGATED CLICK ROUTER            */
+  /* ========================================================= */
+  function renderChat() {
+    const box = $('chat-container');
+    if (!box) return;
+    box.innerHTML = '';
+    (state.messages || []).forEach(m => {
+      const div = document.createElement('div');
+      if (m.sender === 'sys') {
+        div.className = 'msg msg-sys';
+        div.textContent = m.text;
+      } else {
+        div.className = 'msg ' + (m.sender === 'user' ? 'msg-user' : 'msg-ai');
+        const safeHtml = String(m.text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+        div.innerHTML = `<div class="msg-meta"><span>${m.name || 'Catalyst AI'}</span></div><div>${safeHtml}</div>`;
+      }
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateUI() {
+    applyTierTheme();
+
+    const banner = $('exam-lock-banner');
+    const lockedScreen = $('chat-locked-screen');
+    const chatContainer = $('chat-container');
+    const chatComposer = $('chat-composer');
+    if (state.examSimActive) {
+      if (banner) banner.style.display = 'flex';
+      if (lockedScreen) lockedScreen.style.display = 'flex';
+      if (chatContainer) chatContainer.style.display = 'none';
+      if (chatComposer) chatComposer.style.display = 'none';
+    } else {
+      if (banner) banner.style.display = 'none';
+      if (lockedScreen) lockedScreen.style.display = 'none';
+      if (chatContainer) chatContainer.style.display = 'flex';
+      if (chatComposer) chatComposer.style.display = 'block';
+    }
+
+    const cfg = getTierConfig();
+    setText('hdr-pts', totalPts());
+    setText('hdr-tier', cfg.name);
+    setText('hdr-acct-label', state.account ? state.account.username : 'Sign Up');
+
+    if ($('signed-out-form')) $('signed-out-form').style.display = state.account ? 'none' : 'block';
+    if ($('signed-in-profile')) $('signed-in-profile').style.display = state.account ? 'block' : 'none';
+    if (state.account) {
+      setText('prof-username', state.account.username);
+      setText('prof-id', state.account.catalystId);
+      setText('prof-email', state.account.email);
+      setText('prof-phone', state.account.phone);
+      setText('prof-plan', cfg.name);
+    }
+
+    setText('plan-tab-current', cfg.name);
+    setText('wallet-pts', totalPts() + ' pts');
+    setText('wallet-trans', (state.earnedPts || 0) + ' pts');
+    setText('wallet-locked', (state.lockedPts || 0) + ' pts');
+    const capLabel = cfg.dailySpendCap === Infinity ? 'Unlimited' : `${cfg.dailySpendCap} pts/day`;
+    setText('wallet-daily-spend', `${state.dailySpentPts || 0} / ${capLabel}`);
+
+    setText('group-limit-tag', cfg.groupMax > 500 ? 'Unlimited Users' : `Max ${cfg.groupMax} Users`);
+    setText('group-count', state.groupMembers.length);
+    setText('group-members', state.groupMembers.join(', '));
+
+    renderAvatarElements();
+    renderChat();
+    renderFlashcards('all');
+    renderFriendsList();
+    if ($('prod-page')?.classList.contains('active')) {
+      renderProductivityPage();
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    const target = ev.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+
+    try {
+      if (action === 'nav-page') {
+        switchPage(target.dataset.page, parseInt(target.dataset.dock, 10));
+      } else if (action === 'toggle-theme') {
+        if (getTierConfig().key === 'free') {
+          state.freeThemeMode = state.freeThemeMode === 'dark' ? 'light' : 'dark';
+          saveState();
+        }
+      } else if (action === 'open-account') {
+        openAccountManager(target.dataset.tab || 'details');
+      } else if (action === 'switch-acct-tab') {
+        switchAcctTab(target.dataset.tab);
+      } else if (action === 'close-drawers') {
+        closeAllDrawers();
+      } else if (action === 'close-promo') {
+        closePromoAd();
+      } else if (action === 'promo-view-plans') {
+        closePromoAd();
+        switchPage('plans-page', 6);
+      } else if (action === 'insert-ai') {
+        const inp = $('chat-input');
+        if (inp) {
+          if (!inp.value.toLowerCase().includes('@ai')) inp.value = '@AI ' + inp.value;
+          inp.focus();
+        }
+      } else if (action === 'set-mode') {
+        document.querySelectorAll('.helper-chip[data-mode]').forEach(c => c.classList.remove('active'));
+        target.classList.add('active');
+        currentMode = target.dataset.mode || 'standard';
+      } else if (action === 'send-msg') {
+        sendMessage();
+      } else if (action === 'trigger-attach') {
+        const cfg = getTierConfig();
+        if ((state.attUsedToday || 0) >= cfg.attLimit) {
+          if (confirm(`Daily attachment limit (${cfg.attLimit}) reached. Spend 50 pts for +1 extra attachment?`)) {
+            if (!spendPoints(50)) return;
+            state.extraAttBonus = (state.extraAttBonus || 0) + 1;
+            saveState();
+          } else return;
+        }
+        $('file-input')?.click();
+      } else if (action === 'toggle-chip') {
+        target.classList.toggle('selected');
+      } else if (action === 'start-quiz') {
+        startQuiz();
+      } else if (action === 'finish-quiz') {
+        finishQuiz();
+      } else if (action === 'end-exam-sim') {
+        if (confirm('Submit and exit the Higher Anchor Exam Simulation?')) finishQuiz();
+      } else if (action === 'open-tool') {
+        openFullScreenTool(target.dataset.tool);
+      } else if (action === 'close-tools') {
+        closeFullScreenTools();
+      } else if (action === 'run-proc-calc') {
+        executeProcessCalc();
+      } else if (action === 'filter-fc') {
+        renderFlashcards(target.dataset.filter || 'all');
+      } else if (action === 'toggle-fc') {
+        const id = Number(target.dataset.id);
+        const card = (state.flashcards || []).find(c => c.id === id);
+        if (card) { card.status = card.status === 'mastered' ? 'tricky' : 'mastered'; saveState(); }
+      } else if (action === 'create-card') {
+        if (!state.account || getTierConfig().key !== 'anchor') {
+          alert('On-request custom flashcards are included on the Higher Anchor ($4.99) plan.');
+          return;
+        }
+        const topic = ($('fc-custom-topic')?.value || '').trim();
+        if (!topic) return;
+        state.flashcards.unshift({
+          id: Date.now(),
+          topic,
+          front: `Key exam concept & common pitfall in ${topic}`,
+          trap: 'Overlooking state symbols, limiting reagents, or cm³ to dm³ conversions.',
+          context: `Custom Higher Anchor revision card for ${topic}.`,
+          status: 'tricky'
+        });
+        if ($('fc-custom-topic')) $('fc-custom-topic').value = '';
+        saveState();
+      } else if (action === 'prod-update') {
+        state.lastProdUpdated = Date.now();
+        saveState();
+        renderProductivityPage();
+      } else if (action === 'prod-analysis') {
+        runProductivityAnalysis();
+      } else if (action === 'close-prod-analysis') {
+        if ($('prod-analysis-panel')) $('prod-analysis-panel').style.display = 'none';
+      } else if (action === 'prod-ai-interp') {
+        runAIInterpretation();
+      } else if (action === 'prod-reset') {
+        resetProductivityData();
+      } else if (action === 'pick-avatar') {
+        const inpId = target.dataset.target === 'prof' ? 'prof-avatar-input' : 'reg-avatar-input';
+        $(inpId)?.click();
+      } else if (action === 'clear-avatar') {
+        if (target.dataset.target === 'prof') {
+          state.profileAvatar = null;
+          saveState();
+        } else {
+          draftSignupAvatar = null;
+          renderAvatarElements();
+        }
+      } else if (action === 'gen-id') {
+        generateNewCatalystId();
+      } else if (action === 'complete-signup') {
+        completeSignUp();
+      } else if (action === 'sign-out') {
+        if (confirm('Sign out of this account on this device?')) {
+          state.account = null;
+          state.profileAvatar = null;
+          draftSignupAvatar = null;
+          state.tier = 'no_account';
+          state.examSimActive = false;
+          saveState();
+        }
+      } else if (action === 'select-plan') {
+        selectPlanForCheckout(target.dataset.tier, parseFloat(target.dataset.amount));
+      } else if (action === 'buy-points') {
+        if (!state.account) { openAccountManager('details'); return; }
+        pendingCheckout = { type: 'points', code: 'points_150', amount: 1.50, label: '150 Catalyst Points Pack' };
+        setText('checkout-item-label', pendingCheckout.label);
+        setText('checkout-amount-txt', '$1.50');
+        switchAcctTab('plan');
+      } else if (action === 'confirm-ecocash') {
+        confirmEcoCashPayment();
+      } else if (action === 'redeem-code') {
+        redeemTesterCode();
+      } else if (action === 'redeem-trial') {
+        const cost = parseInt(target.dataset.cost, 10);
+        if (!spendPoints(cost)) return;
+        state.tier = target.dataset.tier;
+        saveState();
+        alert(`🎉 Unlocked ${getTierConfig().name} free for 7 days!`);
+      } else if (action === 'redeem-perk') {
+        const cost = parseInt(target.dataset.cost, 10);
+        if (!spendPoints(cost)) return;
+        const perk = target.dataset.perk;
+        if (perk === 'adfree24') state.adFreeUntil = Date.now() + DAY_MS;
+        if (perk === 'extra_att') state.extraAttBonus = (state.extraAttBonus || 0) + 1;
+        if (perk === 'weakspot') state.weakSpotUnlocked = true;
+        saveState();
+        alert('Perk activated!');
+      } else if (action === 'transfer-pts') {
+        const user = ($('transfer-user')?.value || '').trim();
+        const amt = parseInt($('transfer-amt')?.value, 10);
+        if (!user || !amt || amt <= 0) { alert('Enter a valid friend username/ID and point amount.'); return; }
+        if ((state.earnedPts || 0) < amt) { alert(`You only have ${state.earnedPts || 0} transferable points.`); return; }
+        if (!spendPoints(amt)) return;
+        if ($('transfer-user')) $('transfer-user').value = '';
+        if ($('transfer-amt')) $('transfer-amt').value = '';
+        alert(`Sent ${amt} pts to ${user}!`);
+      } else if (action === 'add-friend') {
+        const name = ($('friend-name-input')?.value || '').trim();
+        const id = ($('friend-id-input')?.value || '').trim() || `CAT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        if (!name) { alert('Enter a friend username.'); return; }
+        state.friends.push({ name, id });
+        if ($('friend-name-input')) $('friend-name-input').value = '';
+        if ($('friend-id-input')) $('friend-id-input').value = '';
+        saveState();
+      } else if (action === 'invite-friend') {
+        const friendName = target.dataset.name;
+        const cfg = getTierConfig();
+        if (state.groupMembers.includes(friendName)) { alert(`${friendName} is already in your room.`); return; }
+        if (state.groupMembers.length >= cfg.groupMax) {
+          if (!confirm(`Room limit (${cfg.groupMax}) reached. Spend 15 pts to invite ${friendName}?`)) return;
+          if (!spendPoints(15)) return;
+        }
+        state.groupMembers.push(friendName);
+        state.messages.push({ sender: 'sys', text: `👥 ${friendName} joined the study room. Type @AI to summon Catalyst AI.` });
+        saveState();
+      } else if (action === 'remove-friend') {
+        state.friends.splice(Number(target.dataset.idx), 1);
+        saveState();
+      } else if (action === 'invite-group') {
+        const isNonUser = target.dataset.nonuser === '1';
+        const cfg = getTierConfig();
+        const cost = isNonUser ? 30 : 15;
+        if (state.groupMembers.length >= cfg.groupMax) {
+          if (!confirm(`Room limit (${cfg.groupMax}) reached. Spend ${cost} pts for an extra invite?`)) return;
+          if (!spendPoints(cost)) return;
+        }
+        const label = (isNonUser ? 'Guest_' : 'User_') + Math.floor(100 + Math.random() * 900);
+        state.groupMembers.push(label);
+        state.messages.push({ sender: 'sys', text: `👥 ${label} joined the study room. Type @AI to summon Catalyst AI.` });
+        saveState();
+      } else if (action === 'skip-streak') {
+        state.lastOpenerTime = Date.now();
+        saveState();
+        closeAllDrawers();
+      } else if (action === 'bank-streak') {
+        addEarnedPoints(streakPot);
+        state.lastOpenerTime = Date.now();
+        saveState();
+        closeAllDrawers();
+      } else if (action === 'next-streak') {
+        loadStreakQuestion();
+      } else if (action === 'hard-reset') {
+        if (confirm('Reset all local Catalyst AI storage to factory defaults?')) {
+          state = defaultState();
+          saveState();
+          if ($('recovery-banner')) $('recovery-banner').style.display = 'none';
+        }
+      }
+    } catch (err) {
+      console.error('Action handler recovered error:', err);
+    }
+  });
+
+  function bindStaticInputs() {
+    const chatInp = $('chat-input');
+    if (chatInp) {
+      chatInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    }
+    const fileInp = $('file-input');
+    if (fileInp) {
+      fileInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.attUsedToday = (state.attUsedToday || 0) + 1;
+        state.messages.push({ sender: 'sys', text: `📎 Uploaded "${file.name}" (${Math.max(1, Math.round(file.size / 1024))} KB)` });
+        state.messages.push({ sender: 'ai', name: 'Catalyst AI', text: `Notes from **${file.name}** are ready. Ask a question or switch to **Quizzes** to test yourself.` });
+        saveState();
+      });
+    }
+    const quizSrc = $('quiz-source-select');
+    if (quizSrc) {
+      quizSrc.addEventListener('change', () => {
+        const isSim = quizSrc.value === 'anchor_sim';
+        if ($('anchor-sim-wrap')) $('anchor-sim-wrap').style.display = isSim ? 'block' : 'none';
+        if ($('standard-topic-wrap')) $('standard-topic-wrap').style.display = isSim ? 'none' : 'block';
+      });
+    }
+    const examMode = $('exam-mode-select');
+    if (examMode) {
+      examMode.addEventListener('change', () => {
+        const hint = $('exam-mode-hint');
+        if (!hint) return;
+        hint.innerHTML = examMode.value === 'olympiad'
+          ? '🏆 <strong>Olympiad Mode:</strong> +1 mark for correct, <strong>-1 mark deducted</strong> for every wrong answer.'
+          : '📘 <strong>Normal Mode:</strong> +1 mark per correct answer, 0 penalty for wrong answers.';
+      });
+    }
+    const procSel = $('proc-calc-type');
+    if (procSel) procSel.addEventListener('change', renderProcCalcInputs);
+
+    const glossInp = $('glossary-search');
+    if (glossInp) glossInp.addEventListener('input', filterGlossary);
+
+    const regAvInp = $('reg-avatar-input');
+    if (regAvInp) {
+      regAvInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressAvatarFile(file, (dataUrl) => {
+          draftSignupAvatar = dataUrl;
+          renderAvatarElements();
+        });
+        e.target.value = '';
+      });
+    }
+    const profAvInp = $('prof-avatar-input');
+    if (profAvInp) {
+      profAvInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressAvatarFile(file, (dataUrl) => {
+          state.profileAvatar = dataUrl;
+          saveState();
+        });
+        e.target.value = '';
+      });
+    }
+
+    const paySel = $('payment-method-select');
+    if (paySel) {
+      paySel.addEventListener('change', () => {
+        const m = paySel.value;
+        if ($('ecocash-instructions')) $('ecocash-instructions').style.display = m === 'ecocash' ? 'block' : 'none';
+        if ($('card-coming-soon')) $('card-coming-soon').style.display = m === 'card' ? 'block' : 'none';
+      });
+    }
+  }
+
+  function initApp() {
+    try {
+      bindStaticInputs();
+      generateNewCatalystId();
+      updateUI();
+      detectHostBannerOffset();
+      window.addEventListener('resize', detectHostBannerOffset);
+      if (typeof MutationObserver !== 'undefined') {
+        const obs = new MutationObserver(() => detectHostBannerOffset());
+        obs.observe(document.body, { childList: true });
+      }
+      setTimeout(detectHostBannerOffset, 500);
+      setTimeout(detectHostBannerOffset, 1500);
+
+      if (state.account) {
+        if (!state.lastOpenerTime || (Date.now() - state.lastOpenerTime) >= DAY_MS) {
+          streakStep = 0;
+          streakPot = 0;
+          closeAllDrawers();
+          if ($('opener-drawer')) $('opener-drawer').classList.add('open');
+          loadStreakQuestion();
+        }
+      }
+    } catch (bootErr) {
+      console.error('Boot recovery triggered:', bootErr);
+      state = defaultState();
+      updateUI();
+      if ($('recovery-banner')) $('recovery-banner').style.display = 'flex';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+h<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -3201,5 +3201,168 @@
   }
 })();
 </script>
+  <script>
+(function () {
+  const STORAGE_KEY = "catalyst_ai_v2_state";
+  const QUESTION_BANK = {
+    stoichiometry: [
+      { q: "How many moles are in 22 g of CO2 (Mr = 44)?", opts: ["0.5 mol", "1.0 mol", "2.0 mol", "4.0 mol"], ans: 0, tier: "free" },
+      { q: "What is the relative formula mass (Mr) of CaCO3 (Ca=40, C=12, O=16)?", opts: ["68", "84", "100", "116"], ans: 2, tier: "free" },
+      { q: "Balance: __H2 + __O2 -> __H2O. Coefficients for H2, O2, H2O?", opts: ["1, 1, 1", "2, 1, 2", "2, 2, 1", "1, 2, 2"], ans: 1, tier: "free" },
+      { q: "Limiting reagent when 2 mol H2 reacts with 0.5 mol O2 to form H2O?", opts: ["H2", "O2", "Neither", "H2O"], ans: 1, tier: "pro" }
+    ],
+    bonding: [
+      { q: "Which bond involves shared electron pairs between non-metals?", opts: ["Ionic", "Covalent", "Metallic", "Hydrogen"], ans: 1, tier: "free" },
+      { q: "Why do ionic compounds conduct electricity when molten or aqueous?", opts: ["Free electrons", "Mobile ions", "Neutral atoms", "Delocalized protons"], ans: 1, tier: "free" },
+      { q: "What geometry does a molecule with 4 bonding pairs and 0 lone pairs have?", opts: ["Linear", "Trigonal planar", "Tetrahedral", "Bent"], ans: 2, tier: "pro" }
+    ],
+    electrolysis: [
+      { q: "Where do cations move during electrolysis?", opts: ["Anode", "Cathode", "Salt bridge", "External wire"], ans: 1, tier: "free" },
+      { q: "At which electrode does oxidation always occur?", opts: ["Anode", "Cathode", "Both", "Neither"], ans: 0, tier: "free" },
+      { q: "In aqueous CuSO4 electrolysis with inert electrodes, what forms at the cathode?", opts: ["Oxygen gas", "Hydrogen gas", "Copper metal", "Sulfur dioxide"], ans: 2, tier: "pro" }
+    ],
+    energetics: [
+      { q: "In an exothermic reaction, temperature of the surroundings usually:", opts: ["Increases", "Decreases", "Stays zero", "Drops to 0 K"], ans: 0, tier: "free" },
+      { q: "Bond breaking is generally:", opts: ["Exothermic", "Endothermic", "Isothermal", "Neutral"], ans: 1, tier: "free" },
+      { q: "Which condition increases reaction rate via higher collision energy?", opts: ["Lower temp", "Higher temp", "Dilution", "Larger lumps"], ans: 1, tier: "pro" }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (parsed && parsed.users) return parsed;
+    } catch (_) {}
+    const fresh = {
+      currentUser: "shaun",
+      seenIds: [],
+      users: {
+        shaun: { id: "shaun", name: "Shaun", points: 250, tier: "free", lastActive: Date.now(), friends: ["study_buddy", "chem_ace"] },
+        study_buddy: { id: "study_buddy", name: "Study Buddy", points: 120, tier: "free", lastActive: Date.now() - 25000, friends: ["shaun"] },
+        chem_ace: { id: "chem_ace", name: "Chem Ace", points: 180, tier: "pro", lastActive: Date.now() - 600000, friends: ["shaun"] }
+      },
+      groups: {
+        main_lab: { id: "main_lab", name: "O-Level Chem Squad", messages: [{ sender: "Study Buddy", text: "Ready for stoichiometry drills?", time: "Now" }] }
+      }
+    };
+    saveState(fresh);
+    return fresh;
+  }
+
+  function saveState(st) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  window.CatalystFixes = {
+    getWelcomeQuestions(tier = "free") {
+      const all = Object.entries(QUESTION_BANK).flatMap(([topic, list]) =>
+        list.map((item, idx) => ({ ...item, topic, id: `${topic}_${idx}` }))
+      );
+      const filtered = all.filter((q) => tier === "pro" || q.tier === "free");
+      const st = loadState();
+      const unseen = filtered.filter((q) => !st.seenIds.includes(q.id));
+      const pool = unseen.length >= 3 ? unseen : filtered;
+      const picked = shuffle(pool).slice(0, 3);
+      st.seenIds = [...new Set([...st.seenIds, ...picked.map((p) => p.id)])].slice(-12);
+      saveState(st);
+      return picked;
+    },
+
+    getQuizQuestions(topic = "stoichiometry", tier = "free", count = 3) {
+      const bucket = QUESTION_BANK[topic] || QUESTION_BANK.stoichiometry;
+      const eligible = bucket.filter((q) => tier === "pro" || q.tier === "free");
+      const source = eligible.length ? eligible : bucket;
+      return shuffle(source).slice(0, Math.min(count, source.length));
+    },
+
+    transferPoints(toIdOrName, amount) {
+      const pts = Math.floor(Number(amount));
+      const key = String(toIdOrName || "").trim().toLowerCase().replace(/\s+/g, "_");
+      const st = loadState();
+      const sender = st.users[st.currentUser];
+      if (!sender || !Number.isFinite(pts) || pts <= 0) {
+        return { ok: false, msg: "Enter a valid positive point amount." };
+      }
+      if (sender.points < pts) {
+        return { ok: false, msg: "Not enough points to complete transfer." };
+      }
+      if (!st.users[key]) {
+        st.users[key] = { id: key, name: toIdOrName.trim(), points: 0, tier: "free", lastActive: Date.now(), friends: [sender.id] };
+      }
+      if (key === sender.id) {
+        return { ok: false, msg: "Choose another student to send points to." };
+      }
+      sender.points -= pts;
+      sender.lastActive = Date.now();
+      st.users[key].points += pts;
+      if (!sender.friends.includes(key)) sender.friends.push(key);
+      saveState(st);
+      return { ok: true, msg: `Sent ${pts} pts to ${st.users[key].name}. Your balance: ${sender.points} pts.` };
+    },
+
+    confirmPurchase(itemName, cost, onConfirm) {
+      const pts = Math.floor(Number(cost));
+      const st = loadState();
+      const user = st.users[st.currentUser];
+      const msg = `Confirm purchase:\nItem: ${itemName}\nCost: ${pts} pts\nCurrent Balance: ${user.points} pts`;
+      if (!window.confirm(msg)) return { ok: false, cancelled: true };
+      if (user.points < pts) {
+        window.alert("Insufficient points for this purchase.");
+        return { ok: false, msg: "Insufficient points." };
+      }
+      user.points -= pts;
+      user.lastActive = Date.now();
+      saveState(st);
+      if (typeof onConfirm === "function") onConfirm(user.points);
+      return { ok: true, balance: user.points };
+    },
+
+    getFriendsWithPresence() {
+      const st = loadState();
+      const me = st.users[st.currentUser];
+      const now = Date.now();
+      return Object.values(st.users)
+        .filter((u) => u.id !== me.id)
+        .map((u) => ({
+          ...u,
+          isFriend: me.friends.includes(u.id),
+          online: now - (u.lastActive || 0) < 120000
+        }));
+    },
+
+    sendGroupMessage(groupId, text) {
+      const clean = String(text || "").trim();
+      if (!clean) return false;
+      const st = loadState();
+      const gId = groupId || "main_lab";
+      if (!st.groups[gId]) st.groups[gId] = { id: gId, name: "Study Group", messages: [] };
+      const me = st.users[st.currentUser];
+      me.lastActive = Date.now();
+      st.groups[gId].messages.push({
+        sender: me.name,
+        text: clean,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      saveState(st);
+      return true;
+    },
+
+    getGroupMessages(groupId = "main_lab") {
+      const st = loadState();
+      return (st.groups[groupId] && st.groups[groupId].messages) || [];
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
